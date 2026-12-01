@@ -455,7 +455,7 @@ def get_fallback_response(user_message: str, agent: str = "portfolio") -> str:
             "Laboratory Intern there, Data Analyst there, and Teaching Professional at S.S.V.M. & Jr. College."
         )
 
-    if re.search(r"\b(skills?|expertise|competenc(?:e|ies)|strengths?)\b", msg):
+    if re.search(r"\b(skills?|expertise|competenc(?:e|y|ies)|strengths?)\b", msg):
         return (
             "Vidya's documented skills include Advanced Excel, Power BI, market research, data analysis, "
             "battery testing, report writing, laboratory safety, presentation, communication, and mentoring."

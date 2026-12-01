@@ -55,6 +55,7 @@ class FallbackIntentTests(unittest.TestCase):
     def test_plural_keywords_reach_the_same_canned_answers(self):
         cases = [
             ("portfolio", "What skills does Vidya have?", "Advanced Excel"),
+            ("portfolio", "What is her core competency?", "Advanced Excel"),
             ("portfolio", "Which roles has she held?", "Market Research Analyst"),
             ("portfolio", "Share her emails", "vidyaraut17297@gmail.com"),
             ("market", "How are batteries priced?", "Energy storage markets"),
