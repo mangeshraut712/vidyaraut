@@ -412,7 +412,7 @@ export function getFallbackResponse(
       );
     }
 
-    if (msg.match(/\b(policy|tariff|regulation|shifts)\b/)) {
+    if (msg.match(/\b(policy|tariffs?|regulation|shifts)\b/)) {
       return (
         "**Policy & Tariff Impacts:**\n" +
         "Shifts in policy and tariffs can significantly affect project viability, market timing, and adoption speed.\n\n" +
@@ -476,14 +476,14 @@ export function getFallbackResponse(
     );
   }
 
-  if (msg.match(/\b(skill|expertise|competence|proficiency|ability|strength|capability)\b/)) {
+  if (msg.match(/\b(skills?|expertise|competence|proficiency|ability|strength|capability)\b/)) {
     return (
       "Vidya's documented skills include Advanced Excel, Power BI, market research, data analysis, battery testing, " +
       "report writing, laboratory safety, presentation, communication, and mentoring."
     );
   }
 
-  if (msg.match(/\b(education|study|degree|qualification|academic|university|college|school)\b/)) {
+  if (msg.match(/\b(education|study|degree|qualification|academic|university|college|school|m\.?tech)\b/)) {
     return (
       "Vidya is currently pursuing an M.Tech in Energy Technology at Savitribai Phule Pune University (July 2025 to May 2027). " +
       "Her completed degrees include a B.Ed in Science & Mathematics, an M.Sc in Physics, and a B.Sc in Physics."
