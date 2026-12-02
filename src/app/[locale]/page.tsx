@@ -72,21 +72,21 @@ export default function PortfolioPage() {
     },
     {
       type: "experience",
-      title: t("experience.dataAnalyst.title"),
-      subtitle: t("experience.dataAnalyst.subtitle"),
-      date: t("experience.dataAnalyst.date"),
-      description: t("experience.dataAnalyst.description"),
-      highlights: t.raw("experience.dataAnalyst.highlights") as string[],
-      skills: t.raw("experience.dataAnalyst.skills") as string[],
-    },
-    {
-      type: "experience",
       title: t("experience.teacher.title"),
       subtitle: t("experience.teacher.subtitle"),
       date: t("experience.teacher.date"),
       description: t("experience.teacher.description"),
       highlights: t.raw("experience.teacher.highlights") as string[],
       skills: t.raw("experience.teacher.skills") as string[],
+    },
+    {
+      type: "experience",
+      title: t("experience.dataAnalyst.title"),
+      subtitle: t("experience.dataAnalyst.subtitle"),
+      date: t("experience.dataAnalyst.date"),
+      description: t("experience.dataAnalyst.description"),
+      highlights: t.raw("experience.dataAnalyst.highlights") as string[],
+      skills: t.raw("experience.dataAnalyst.skills") as string[],
     },
   ]
 

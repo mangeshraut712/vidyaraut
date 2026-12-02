@@ -50,6 +50,9 @@ jobs:
       - name: Translation catalog check
         run: node --test tests/i18n-messages.test.mjs
 
+      - name: Experience timeline order
+        run: node --test tests/experience-timeline.test.mjs
+
       - name: Build
         run: npm run build
 
