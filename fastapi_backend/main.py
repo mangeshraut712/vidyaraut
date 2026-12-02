@@ -332,8 +332,14 @@ async def create_openrouter_response(messages: list[ChatMessage], agent: str) ->
     if not result.get("choices"):
         raise RuntimeError("No response from OpenRouter model")
 
+    content = result["choices"][0]["message"]["content"]
+    # A 200 with null or blank content is not a reply. Raising lets /chat
+    # serve the canned answer instead of {"response": null}.
+    if not isinstance(content, str) or not content.strip():
+        raise RuntimeError("No text content returned from OpenRouter model")
+
     return {
-        "response": result["choices"][0]["message"]["content"],
+        "response": content,
         "provider": "openrouter",
     }
 
