@@ -257,7 +257,15 @@ async def create_openai_response(
         input_payload = [
             {
                 "role": message.role,
-                "content": [{"type": "input_text", "text": message.content}],
+                # Assistant items only accept output_text. input_text there is a 400
+                # ("Supported values are: 'output_text' and 'refusal'"), so a replayed
+                # turn never reaches the model.
+                "content": [
+                    {
+                        "type": "output_text" if message.role == "assistant" else "input_text",
+                        "text": message.content,
+                    }
+                ],
             }
             for message in sanitized_messages
         ]
