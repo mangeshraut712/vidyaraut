@@ -213,6 +213,10 @@ def sanitize_messages(messages: list[ChatMessage]) -> list[ChatMessage]:
     return sanitized[-MAX_HISTORY_MESSAGES:]
 
 
+def latest_user_text(messages: list[ChatMessage]) -> str:
+    return next((message.content for message in reversed(messages) if message.role == "user"), "")
+
+
 def build_portfolio_messages(messages: list[ChatMessage], agent: str) -> list[dict[str, str]]:
     sanitized = sanitize_messages(messages)
     return [
@@ -254,10 +258,7 @@ async def create_openai_response(
         raise RuntimeError("OpenAI API key not configured")
 
     sanitized_messages = sanitize_messages(messages)
-    latest_user_message = next(
-        (message.content for message in reversed(sanitized_messages) if message.role == "user"),
-        "",
-    )
+    latest_user_message = latest_user_text(sanitized_messages)
 
     if previous_response_id and latest_user_message:
         input_payload: str | list[dict[str, object]] = latest_user_message
@@ -536,15 +537,9 @@ async def chat(
         raise HTTPException(status_code=429, detail="Rate limit exceeded. Please try again later.")
 
     sanitized_messages = sanitize_messages(payload.messages)
-    if not sanitized_messages:
-        raise HTTPException(status_code=400, detail="At least one valid chat message is required")
-
-    # Fallback replies are keyed on what the visitor asked, which is the latest
-    # user turn even when the history ends with an assistant message.
-    last_user_message = next(
-        (message.content for message in reversed(sanitized_messages) if message.role == "user"),
-        "",
-    )
+    last_user_message = latest_user_text(sanitized_messages)
+    if not last_user_message:
+        raise HTTPException(status_code=400, detail="At least one valid user message is required")
 
     try:
         result = await send_chat_message(

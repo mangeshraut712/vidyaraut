@@ -33,6 +33,14 @@ class FallbackIntentTests(unittest.TestCase):
     def setUp(self):
         main.RATE_LIMIT.clear()
 
+    def test_assistant_only_history_is_rejected_before_dispatch(self):
+        with mock.patch.object(main, "send_chat_message", return_value={}) as send:
+            response = TestClient(main.app).post(
+                "/chat", json={"messages": [{"role": "assistant", "content": "Hello"}]}
+            )
+        self.assertEqual(response.status_code, 400)
+        send.assert_not_called()
+
     def test_fallback_answers_the_last_user_turn_not_a_trailing_assistant_turn(self):
         env = {"NODE_ENV": "production"}
         with mock.patch.dict(os.environ, env, clear=True):
