@@ -147,8 +147,16 @@ def get_client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def prune_expired_rate_limits(now: float) -> None:
+    # Entries are keyed by client IP and were never removed once their window
+    # passed, so the table grew for the life of the process.
+    for key in [key for key, entry in RATE_LIMIT.items() if now > entry["reset_time"]]:
+        del RATE_LIMIT[key]
+
+
 def check_rate_limit(ip: str) -> bool:
     now = time.time() * 1000
+    prune_expired_rate_limits(now)
     user_limit = RATE_LIMIT.get(ip)
 
     if not user_limit or now > user_limit["reset_time"]:
@@ -205,6 +213,10 @@ def sanitize_messages(messages: list[ChatMessage]) -> list[ChatMessage]:
     return sanitized[-MAX_HISTORY_MESSAGES:]
 
 
+def latest_user_text(messages: list[ChatMessage]) -> str:
+    return next((message.content for message in reversed(messages) if message.role == "user"), "")
+
+
 def build_portfolio_messages(messages: list[ChatMessage], agent: str) -> list[dict[str, str]]:
     sanitized = sanitize_messages(messages)
     return [
@@ -246,10 +258,7 @@ async def create_openai_response(
         raise RuntimeError("OpenAI API key not configured")
 
     sanitized_messages = sanitize_messages(messages)
-    latest_user_message = next(
-        (message.content for message in reversed(sanitized_messages) if message.role == "user"),
-        "",
-    )
+    latest_user_message = latest_user_text(sanitized_messages)
 
     if previous_response_id and latest_user_message:
         input_payload: str | list[dict[str, object]] = latest_user_message
@@ -257,7 +266,15 @@ async def create_openai_response(
         input_payload = [
             {
                 "role": message.role,
-                "content": [{"type": "input_text", "text": message.content}],
+                # Assistant items only accept output_text. input_text there is a 400
+                # ("Supported values are: 'output_text' and 'refusal'"), so a replayed
+                # turn never reaches the model.
+                "content": [
+                    {
+                        "type": "output_text" if message.role == "assistant" else "input_text",
+                        "text": message.content,
+                    }
+                ],
             }
             for message in sanitized_messages
         ]
@@ -419,12 +436,12 @@ def get_fallback_response(user_message: str, agent: str = "portfolio") -> str:
     msg = user_message.lower().strip()
 
     if agent == "market":
-        if re.search(r"\b(storage|battery|ess)\b", msg):
+        if re.search(r"\b(storage|batter(?:y|ies)|ess)\b", msg):
             return (
                 "Energy storage markets are usually assessed through demand drivers, policy support, "
                 "project economics, technology maturity, and grid-use cases."
             )
-        if re.search(r"\b(policy|tariff|regulation)\b", msg):
+        if re.search(r"\b(polic(?:y|ies)|tariffs?|regulations?)\b", msg):
             return (
                 "Policy and tariff shifts can affect project viability, market timing, and adoption speed. "
                 "Vidya's focus includes policy tracking and competitive intelligence in energy markets."
@@ -447,19 +464,19 @@ def get_fallback_response(user_message: str, agent: str = "portfolio") -> str:
             "direct answer if you want it."
         )
 
-    if re.search(r"\b(experience|work|job|career|role)\b", msg):
+    if re.search(r"\b(experience|work|jobs?|careers?|roles?)\b", msg):
         return (
             "Vidya's recent roles include Market Research Analyst at Customized Energy Solutions, "
             "Laboratory Intern there, Data Analyst there, and Teaching Professional at S.S.V.M. & Jr. College."
         )
 
-    if re.search(r"\b(skill|expertise|competence|strength)\b", msg):
+    if re.search(r"\b(skills?|expertise|competenc(?:e|y|ies)|strengths?)\b", msg):
         return (
             "Vidya's documented skills include Advanced Excel, Power BI, market research, data analysis, "
             "battery testing, report writing, laboratory safety, presentation, communication, and mentoring."
         )
 
-    if re.search(r"\b(contact|email|phone|reach|linkedin|location)\b", msg):
+    if re.search(r"\b(contact|emails?|phone|reach|linkedin|location)\b", msg):
         return (
             "You can contact Vidya at vidyaraut17297@gmail.com, on LinkedIn at linkedin.com/in/vidyaraut17, "
             "or by phone at +91 8446495690."
@@ -534,10 +551,9 @@ async def chat(
         raise HTTPException(status_code=429, detail="Rate limit exceeded. Please try again later.")
 
     sanitized_messages = sanitize_messages(payload.messages)
-    if not sanitized_messages:
-        raise HTTPException(status_code=400, detail="At least one valid chat message is required")
-
-    last_user_message = sanitized_messages[-1].content
+    last_user_message = latest_user_text(sanitized_messages)
+    if not last_user_message:
+        raise HTTPException(status_code=400, detail="At least one valid user message is required")
 
     try:
         result = await send_chat_message(
