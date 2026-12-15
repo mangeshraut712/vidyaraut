@@ -41,7 +41,7 @@ type OpenAIResponsesResult = {
 type OpenAIResponsesInputMessage = {
   role: "user" | "assistant";
   content: Array<{
-    type: "input_text";
+    type: "input_text" | "output_text";
     text: string;
   }>;
 };
@@ -219,7 +219,11 @@ function buildOpenAIInput(
 
   return sanitizedMessages.map((message) => ({
     role: message.role,
-    content: [{ type: "input_text", text: message.content }],
+    // The Responses API only accepts output_text parts on assistant items;
+    // input_text there is a 400 that would drop every multi-turn chat to the fallback.
+    content: [
+      { type: message.role === "assistant" ? "output_text" : "input_text", text: message.content },
+    ],
   }));
 }
 
@@ -368,12 +372,14 @@ async function sendOpenRouterMessage({
 
   const data: OpenRouterResponse = await response.json();
 
-  if (!data.choices?.length) {
+  const content = data.choices?.[0]?.message?.content;
+
+  if (typeof content !== "string" || !content.trim()) {
     throw new Error("No response from OpenRouter model");
   }
 
   return {
-    content: data.choices[0].message.content,
+    content,
     provider: "openrouter",
   };
 }
@@ -412,7 +418,7 @@ export function getFallbackResponse(
       );
     }
 
-    if (msg.match(/\b(policy|tariff|regulation|shifts)\b/)) {
+    if (msg.match(/\b(policy|tariffs?|regulation|shifts)\b/)) {
       return (
         "**Policy & Tariff Impacts:**\n" +
         "Shifts in policy and tariffs can significantly affect project viability, market timing, and adoption speed.\n\n" +
@@ -476,14 +482,14 @@ export function getFallbackResponse(
     );
   }
 
-  if (msg.match(/\b(skill|expertise|competence|proficiency|ability|strength|capability)\b/)) {
+  if (msg.match(/\b(skills?|expertise|competence|proficiency|ability|strength|capability)\b/)) {
     return (
       "Vidya's documented skills include Advanced Excel, Power BI, market research, data analysis, battery testing, " +
       "report writing, laboratory safety, presentation, communication, and mentoring."
     );
   }
 
-  if (msg.match(/\b(education|study|degree|qualification|academic|university|college|school)\b/)) {
+  if (msg.match(/\b(education|study|degree|qualification|academic|university|college|school|m\.?tech)\b/)) {
     return (
       "Vidya is currently pursuing an M.Tech in Energy Technology at Savitribai Phule Pune University (July 2025 to May 2027). " +
       "Her completed degrees include a B.Ed in Science & Mathematics, an M.Sc in Physics, and a B.Sc in Physics."
