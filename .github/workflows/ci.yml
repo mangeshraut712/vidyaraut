@@ -53,6 +53,9 @@ jobs:
       - name: Offline fallback tests
         run: node --test tests/fallback-response.test.mjs
 
+      - name: Experience timeline order
+        run: node --test tests/experience-timeline.test.mjs
+
       - name: Build
         run: npm run build
 
