@@ -192,7 +192,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="font-geist antialiased bg-background text-foreground"
+        className="font-sans antialiased bg-background text-foreground"
         suppressHydrationWarning
       >
         <ErrorBoundary>

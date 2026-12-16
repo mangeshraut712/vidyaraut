@@ -1,8 +1,10 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { BarChart3, Battery, BookOpen, Sparkles } from "lucide-react"
-import { useLocale, useTranslations } from "next-intl"
+import { ProjectDetails } from "@/components/Projects"
+import { useFeaturedProjects } from "@/lib/projects"
+import { BookOpen } from "lucide-react"
+import { useLocale } from "next-intl"
 import { Footer } from "@/components/Footer"
 import { PageBackButton } from "@/components/PageBackButton"
 import { SectionIntro } from "@/components/SectionIntro"
@@ -18,29 +20,9 @@ const fadeInUp = {
 }
 
 export default function ProjectsPage() {
-  const t = useTranslations("projects")
   const locale = useLocale()
 
-  const featuredProjects = [
-    {
-      title: t("p1.title"),
-      description: t("p1.description"),
-      tags: t.raw("p1.tags") as string[],
-      icon: BarChart3,
-    },
-    {
-      title: t("p2.title"),
-      description: t("p2.description"),
-      tags: t.raw("p2.tags") as string[],
-      icon: Battery,
-    },
-    {
-      title: t("p3.title"),
-      description: t("p3.description"),
-      tags: t.raw("p3.tags") as string[],
-      icon: Sparkles,
-    },
-  ]
+  const featuredProjects = useFeaturedProjects()
 
   return (
     <div className="min-h-screen bg-background pt-24">
@@ -49,6 +31,7 @@ export default function ProjectsPage() {
           <PageBackButton fallbackHref={`/${locale}#projects`} label="Back to project overview" />
           <div className="mt-8">
             <SectionIntro
+              heading="h1"
               eyebrow="Projects & Work"
               title="Portfolio case studies"
               description="A mix of market-analysis work themes and academic research projects that show how Vidya approaches sector research, data interpretation, and technical problem solving."
@@ -62,7 +45,9 @@ export default function ProjectsPage() {
             const Icon = project.icon
             return (
               <motion.div
-                key={project.title}
+                id={project.id}
+                key={project.id}
+                className="scroll-mt-28"
                 {...fadeInUp}
                 transition={{ ...fadeInUp.transition, delay: 0.06 * index }}
               >
@@ -84,6 +69,7 @@ export default function ProjectsPage() {
                         </Badge>
                       ))}
                     </div>
+                    <ProjectDetails project={project} catalogue />
                   </CardContent>
                 </Card>
               </motion.div>

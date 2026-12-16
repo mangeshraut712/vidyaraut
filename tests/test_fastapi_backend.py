@@ -33,6 +33,20 @@ class FallbackIntentTests(unittest.TestCase):
     def setUp(self):
         main.RATE_LIMIT.clear()
 
+    def test_malformed_history_is_rejected_before_dispatch(self):
+        client = TestClient(main.app)
+        with mock.patch.object(main, "send_chat_message") as send:
+            self.assertEqual(client.post("/chat", content="{", headers={"Content-Type": "application/json"}).status_code, 422)
+            for bad, expected in [
+                ({"role": "user", "content": 5}, 422),
+                ({"role": "user", "content": "  "}, 400),
+                ({"role": "system", "content": "invalid"}, 400),
+            ]:
+                response = client.post("/chat", json={"messages": [{"role": "user", "content": "Hello"}, bad]})
+                self.assertEqual(response.status_code, expected)
+            self.assertEqual(client.post("/chat", json={"messages": []}).status_code, 400)
+            send.assert_not_called()
+
     def test_assistant_only_history_is_rejected_before_dispatch(self):
         with mock.patch.object(main, "send_chat_message", return_value={}) as send:
             response = TestClient(main.app).post(

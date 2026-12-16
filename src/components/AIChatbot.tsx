@@ -501,6 +501,7 @@ export function AIChatbot() {
                       size="icon"
                       className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-background hover:bg-background/20"
                       onClick={() => resetConversation(selectedAgent)}
+                      aria-label="Clear chat"
                       title="Clear chat"
                     >
                       <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -758,6 +759,7 @@ export function AIChatbot() {
           className="fixed bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-foreground text-background shadow-lg transition-all duration-300 hover:shadow-xl sm:bottom-6 sm:right-6 sm:h-14 sm:w-14"
           style={{ position: "fixed", zIndex: 99999, isolation: "isolate" }}
           aria-label="Toggle chat"
+          aria-expanded={isOpen}
         >
           <motion.span
             initial={false}

@@ -1,5 +1,8 @@
 "use client"
 
+import { ProjectDetails } from "@/components/Projects"
+import { useFeaturedProjects } from "@/lib/projects"
+import { ContactDraft } from "@/components/ContactDraft"
 import Image from "next/image"
 import Link from "next/link"
 import { motion } from "framer-motion"
@@ -129,23 +132,7 @@ export default function PortfolioPage() {
   ]
 
   const strengths = t.raw("home.strengths") as string[]
-  const projects = [
-    {
-      title: t("projects.p1.title"),
-      description: t("projects.p1.description"),
-      tags: t.raw("projects.p1.tags") as string[],
-    },
-    {
-      title: t("projects.p2.title"),
-      description: t("projects.p2.description"),
-      tags: t.raw("projects.p2.tags") as string[],
-    },
-    {
-      title: t("projects.p3.title"),
-      description: t("projects.p3.description"),
-      tags: t.raw("projects.p3.tags") as string[],
-    },
-  ]
+  const projects = useFeaturedProjects()
 
   const expertise = [
     { title: t("skills.marketAnalysis.title"), items: t.raw("skills.marketAnalysis.items") as string[] },
@@ -155,8 +142,8 @@ export default function PortfolioPage() {
   ]
 
   const searchEntries = [
-    ...projects.map((project, index) => ({
-      id: `project-${index}`, title: project.title, group: t("nav.projects"),
+    ...projects.map(project => ({
+      id: project.id, title: project.title, group: t("nav.projects"),
       text: [project.description, ...project.tags].join(" · "),
     })),
     ...expertise.map((item, index) => ({
@@ -306,9 +293,9 @@ export default function PortfolioPage() {
             <div className="grid gap-8 lg:grid-cols-3">
               {projects.map((project, index) => (
                 <motion.div
-                  id={`project-${index}`}
+                  id={project.id}
                   tabIndex={-1}
-                  key={project.title}
+                  key={project.id}
                   {...fadeInUp}
                   transition={{ ...fadeInUp.transition, delay: 0.1 * index }}
                   className="group portfolio-result"
@@ -334,6 +321,7 @@ export default function PortfolioPage() {
                           </span>
                         ))}
                       </div>
+                      <ProjectDetails project={project} />
                     </div>
                   </div>
                 </motion.div>
@@ -551,6 +539,7 @@ export default function PortfolioPage() {
                   </div>
                 </CardContent>
               </Card>
+              <ContactDraft />
             </motion.div>
           </div>
         </section>

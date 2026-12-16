@@ -52,6 +52,7 @@ export default function SkillsPage() {
           <PageBackButton fallbackHref={`/${locale}#skills`} label="Back to skills overview" />
           <div className="mt-8">
             <SectionIntro
+              heading="h1"
               eyebrow="Skills & Expertise"
               title="Capability map"
               description="A practical mix of market research, energy-sector understanding, analytical tooling, and communication strength built through research, lab work, and analyst roles."

@@ -1,0 +1,26 @@
+# Portfolio journey coverage
+
+The pinned Tester Army runner (`e2e` 0.26.1, `@e2e-dev/web` 0.17.2) requires Node 22.22.3+ on 22.x or Node 24.8+. The keyless suite uses exact browser interactions and functional assertions; it makes no model calls. The exported Pages site runs on a free loopback port under /vidyaraut/ and is stopped by the runner. No email is sent or meeting booked.
+
+Run `npm ci`, `npx playwright install chromium`, then `npm run build` and `npm run test:e2e`. Reports are `.e2e/report.json` and `.e2e/summary.md`; artifacts are ignored. CI runs these same journeys with one worker. Existing type checking and build remain available.
+
+| Journey in tests/portfolio.e2e.ts | Meaningful outcome | Boundary |
+| --- | --- | --- |
+| entry locale redirect and catalogue | Root redirects to English and the project link opens the catalogue | Actual static export and link |
+| each featured project details (3 tests) | Selected canonical title, description and tags appear in its own dialog; keyboard/click dismissal restores focus | Shared catalogue records and stable ids; catalogue identity parity |
+| home sections and cross-page navigation | Clicking Projects from skills page reaches home project content; all navigation sections exist | Actual app |
+| resume download and safe destinations | Actual resume downloads, HTTP asset contains Vidya, LinkedIn/email destinations checked | External services not opened |
+| desktop language and theme | Hindi retains projects route; theme survives reload | Actual app |
+| mobile menu | Marathi switch and mobile theme work, no horizontal overflow at 375px | Chromium viewport, not hardware |
+| contact validation and draft | Required fields reject blank input; synthetic name/email/message encoded into reviewable draft | No delivery service exists; user sends draft in mail app |
+| real keyless chat | Skills answer from local in-browser guide; clear and close work | OpenRouter generation requires credentials and is excluded |
+| offline chat | Blank input disabled and contact answer available | No remote provider |
+| search | Empty result recovery and focus transfer to matching project | Actual local data |
+| visual control matrix | Chat remains reachable at 1440 and 375 in light/dark with overflow checks | External game iframe uses synthetic HTML; visual screenshots captured separately |
+| content routes and game | Dedicated pages render, external iframe URL configured, unknown route404 | External game gameplay/network not tested |
+
+The Pages export has no API server. Run the separate FastAPI tests with
+`python -m unittest discover -s tests` after installing requirements.txt.
+They cover malformed JSON, invalid roles and content, request budgets and the
+keyless fallback. The browser does not open email or LinkedIn destinations.
+Third-party gameplay and live model behavior are outside this suite.

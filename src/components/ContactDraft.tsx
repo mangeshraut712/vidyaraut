@@ -1,0 +1,39 @@
+"use client"
+
+import { useState } from "react"
+import { useTranslations } from "next-intl"
+import { contactInfo } from "@/lib/data"
+import { Button } from "@/components/ui/button"
+
+export function ContactDraft() {
+  const t = useTranslations("contact.form")
+  const [draftUrl, setDraftUrl] = useState("")
+  const field = "mt-2 block w-full rounded-lg border bg-background p-3"
+  return (
+    <form
+      className="mt-6 grid gap-5 rounded-2xl border p-6 sm:grid-cols-2"
+      onChange={() => setDraftUrl("")}
+      onSubmit={event => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        const subject = `Portfolio enquiry from ${data.get("name")}`
+        const body = `Name: ${data.get("name")}\nReply to: ${data.get("email")}\n\n${data.get("message")}`
+        setDraftUrl(`mailto:${contactInfo.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`)
+      }}
+    >
+      <label>{t("name")}
+        <input id="name" className={field} name="name" autoComplete="name" required maxLength={100} />
+      </label>
+      <label>{t("email")}
+        <input id="email" className={field} type="email" name="email" autoComplete="email" required />
+      </label>
+      <label className="sm:col-span-2">{t("message")}
+        <textarea id="message" className={field} name="message" rows={4} required maxLength={1500} />
+      </label>
+      <Button type="submit">{t("prepare")}</Button>
+      <p role="status">
+        {draftUrl && <>{t("ready")} <a className="underline" href={draftUrl}>{t("open")}</a></>}
+      </p>
+    </form>
+  )
+}

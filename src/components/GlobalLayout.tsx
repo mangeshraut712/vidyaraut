@@ -1,12 +1,13 @@
 "use client"
 
-import { Suspense, lazy } from "react"
+import dynamic from "next/dynamic"
 import { Navigation } from "@/components/Navigation"
 import { ScrollToTop } from "@/components/ScrollToTop"
 
 // Lazy load the AI Chatbot for better performance
-const AIChatbot = lazy(() =>
-    import("@/components/AIChatbot").then(mod => ({ default: mod.AIChatbot }))
+const AIChatbot = dynamic(() =>
+    import("@/components/AIChatbot").then(mod => mod.AIChatbot),
+    { ssr: false, loading: ChatbotLoading }
 )
 
 // Loading component for the chatbot
@@ -22,9 +23,7 @@ export function GlobalLayout() {
             <Navigation />
             <ScrollToTop />
             {/* AI Chatbot with lazy loading */}
-            <Suspense fallback={<ChatbotLoading />}>
-                <AIChatbot />
-            </Suspense>
+            <AIChatbot />
         </>
     )
 }

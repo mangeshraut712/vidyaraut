@@ -550,6 +550,8 @@ async def chat(
     if not check_rate_limit(client_ip):
         raise HTTPException(status_code=429, detail="Rate limit exceeded. Please try again later.")
 
+    if any(message.role == "system" or not message.content.strip() for message in payload.messages):
+        raise HTTPException(status_code=400, detail="Non-empty user or assistant messages are required")
     sanitized_messages = sanitize_messages(payload.messages)
     last_user_message = latest_user_text(sanitized_messages)
     if not last_user_message:

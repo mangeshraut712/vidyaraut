@@ -69,6 +69,7 @@
   "projects": {
     "title": "Featured Projects",
     "description": "Real-world projects demonstrating analytical depth and strategic impact.",
+    "closeDetails": "Close project details",
     "viewProject": "View Details",
     "p1": {
       "title": "Global Energy Market Dashboard",
@@ -209,6 +210,9 @@
       "emailPlaceholder": "you@company.com",
       "message": "Your Message",
       "messagePlaceholder": "Tell me about your opportunity or question...",
+      "prepare": "Prepare email draft",
+      "ready": "Your email draft is ready. Open your email app to review and send it.",
+      "open": "Open email draft",
       "send": "Send Message"
     }
   },

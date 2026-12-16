@@ -720,6 +720,9 @@
 
 @layer base {
   :root {
+    --font-geist-sans: "Geist";
+    --font-geist-mono: "Geist Mono";
+    /* Light Mode: Premium White with Blue Accents */
     --background: 0 0% 100%;
     --foreground: 220 23% 18%;
 

@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils"
 
 type SectionIntroProps = {
+  heading?: "h1" | "h2"
   eyebrow: string
   title: string
   description?: string
@@ -9,6 +10,7 @@ type SectionIntroProps = {
 }
 
 export function SectionIntro({
+  heading: Heading = "h2",
   eyebrow,
   title,
   description,
@@ -33,9 +35,9 @@ export function SectionIntro({
       >
         {eyebrow}
       </p>
-      <h2 className="font-display mt-6 text-balance text-4xl font-medium leading-tight text-foreground sm:text-5xl lg:text-6xl">
+      <Heading className="font-display mt-6 text-balance text-4xl font-medium leading-tight text-foreground sm:text-5xl lg:text-6xl">
         {title}
-      </h2>
+      </Heading>
       {description ? (
         <p
           className={cn(

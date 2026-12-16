@@ -26,6 +26,7 @@ export default function CertificationsPage() {
           <PageBackButton fallbackHref={`/${locale}`} label="Back to portfolio home" />
           <div className="mt-8">
             <SectionIntro
+              heading="h1"
               eyebrow="Certifications & Awards"
               title="Credential archive"
               description="Supporting credentials, conference participation, and academic signals from the portfolio record."

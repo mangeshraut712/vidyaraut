@@ -13,6 +13,7 @@ const eslintConfig = [
       "build/**",
       "dist/**",
       ".agents/**",
+      ".e2e/**",
     ],
   },
   ...nextVitals,
