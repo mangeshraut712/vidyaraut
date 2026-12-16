@@ -404,9 +404,9 @@ This portfolio is optimized to help:
 
 ## 📄 License
 
-This repository does not currently include a standalone `LICENSE` file.
+Mangesh Raut’s original source code in this repository is available under the [MIT License](LICENSE).
 
-Until one is added, treat the codebase as not licensed for general redistribution or reuse.
+The license excludes personal content, photos, resumes, branding, logos, datasets and third-party assets. Third-party code and dependencies retain their own licenses. Permission to reuse the code does not grant permission to use anyone’s identity or imply endorsement.
 
 ---
 
