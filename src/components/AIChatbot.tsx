@@ -188,6 +188,8 @@ export function AIChatbot() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const requestRef = useRef<AbortController | null>(null)
+  useEffect(() => () => requestRef.current?.abort(), [])
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null)
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null)
 
@@ -275,14 +277,17 @@ export function AIChatbot() {
     }
   }, [])
 
-  const resetConversation = (agent: AssistantAgentId) => {
+  const resetConversation = useCallback((agent: AssistantAgentId) => {
+    requestRef.current?.abort()
+    requestRef.current = null
+    setCopiedMessageId(null)
     setMessages([createAssistantMessage(agent)])
     setInput("")
     setIsTyping(false)
     setDictationError(null)
     setIsListening(false)
     recognitionRef.current?.stop()
-  }
+  }, [])
 
   const handleAgentChange = (agent: AssistantAgentId) => {
     setSelectedAgent(agent)
@@ -291,11 +296,13 @@ export function AIChatbot() {
 
   const handleSend = useCallback(async (messageText?: string, forcedAgent?: AssistantAgentId) => {
     const text = (messageText ?? input).trim()
-    if (!text) return
+    if (!text || requestRef.current) return
+    const request = new AbortController()
+    requestRef.current = request
 
     const agent = forcedAgent ?? selectedAgent
     const latestMessages =
-      forcedAgent && forcedAgent !== selectedAgent
+      forcedAgent
         ? [createAssistantMessage(agent)]
         : messages
 
@@ -307,7 +314,7 @@ export function AIChatbot() {
     }
 
     setMessages((prev) =>
-      forcedAgent && forcedAgent !== selectedAgent
+      forcedAgent
         ? [createAssistantMessage(agent), userMessage]
         : [...prev, userMessage]
     )
@@ -321,6 +328,7 @@ export function AIChatbot() {
 
       if (chatApiUrl) {
         const response = await fetch(chatApiUrl, {
+          signal: request.signal,
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -328,7 +336,7 @@ export function AIChatbot() {
           body: JSON.stringify({
             agent,
             previousResponseId:
-              forcedAgent && forcedAgent !== selectedAgent
+              forcedAgent
                 ? undefined
                 : [...latestMessages].reverse().find((message) => message.role === "assistant")?.responseId,
             messages: [
@@ -346,6 +354,7 @@ export function AIChatbot() {
         }
 
         const data = await response.json()
+        if (request.signal.aborted) return
         assistantContent = data.response || ""
         responseId = typeof data.responseId === "string" ? data.responseId : undefined
       }
@@ -362,11 +371,12 @@ export function AIChatbot() {
 
       setSelectedAgent(agent)
       setMessages((prev) =>
-        forcedAgent && forcedAgent !== selectedAgent
+        forcedAgent
           ? [createAssistantMessage(agent), userMessage, aiMessage]
           : [...prev, aiMessage]
       )
     } catch (error) {
+      if (request.signal.aborted) return
       console.error("Chat error:", error)
 
       const aiMessage: Message = {
@@ -377,12 +387,15 @@ export function AIChatbot() {
       }
 
       setMessages((prev) =>
-        forcedAgent && forcedAgent !== selectedAgent
+        forcedAgent
           ? [createAssistantMessage(agent), userMessage, aiMessage]
           : [...prev, aiMessage]
       )
     } finally {
-      setIsTyping(false)
+      if (requestRef.current === request) {
+        requestRef.current = null
+        setIsTyping(false)
+      }
     }
   }, [input, messages, selectedAgent])
 
@@ -391,12 +404,7 @@ export function AIChatbot() {
       const detail = (event as CustomEvent<OpenChatDetail>).detail
       if (detail.agent && isAssistantAgentId(detail.agent)) {
         setSelectedAgent(detail.agent)
-        setMessages([createAssistantMessage(detail.agent)])
-        setIsTyping(false)
-        setCopiedMessageId(null)
-        setDictationError(null)
-        setIsListening(false)
-        recognitionRef.current?.stop()
+        resetConversation(detail.agent)
       }
       setIsOpen(true)
 
@@ -410,20 +418,19 @@ export function AIChatbot() {
       }, 0)
 
       if (detail.message) {
-        setTimeout(() => {
-          void handleSend(
-            detail.message,
-            detail.agent && isAssistantAgentId(detail.agent) ? detail.agent : undefined
-          )
-        }, 120)
+        void handleSend(
+          detail.message,
+          detail.agent && isAssistantAgentId(detail.agent) ? detail.agent : undefined
+        )
       }
     }
 
     window.addEventListener("portfolio-chat:open", handleOpen as EventListener)
     return () => window.removeEventListener("portfolio-chat:open", handleOpen as EventListener)
-  }, [handleSend])
+  }, [handleSend, resetConversation])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault()
       void handleSend()
