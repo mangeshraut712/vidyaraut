@@ -39,11 +39,13 @@ export function Timeline({ items, title, icon: Icon }: TimelineProps) {
         {items.map((item, index) => (
           <motion.div
             key={index}
+            id={`${item.type}-${index}`}
+            tabIndex={-1}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: index * 0.1 }}
-            className="relative flex flex-col group max-w-4xl"
+            className="portfolio-result relative flex flex-col group max-w-4xl"
           >
             <div className="absolute left-[-30px] md:left-[-43px] flex items-center justify-center w-[18px] h-[18px] rounded-full border border-foreground/30 bg-background shadow-2xs shrink-0 z-10 transition-colors duration-300 group-hover:border-foreground" />
             
