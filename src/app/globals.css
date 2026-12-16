@@ -1085,3 +1085,16 @@
     color: black !important;
   }
 }
+
+.portfolio-result {
+  scroll-margin-top: 108px;
+}
+
+.portfolio-result:target {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 6px;
+}
+
+button:enabled {
+  cursor: pointer;
+}

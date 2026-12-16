@@ -1,4 +1,11 @@
 {
+  "search": {
+    "label": "Search the portfolio",
+    "close": "Close search",
+    "results": "{count} results",
+    "empty": "No matches. Try another skill, role or project.",
+    "credentials": "Credentials"
+  },
   "nav": {
     "home": "Home",
     "skills": "Skills",

@@ -25,6 +25,7 @@ import { Game } from "@/components/Game"
 import { SectionIntro } from "@/components/SectionIntro"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { PortfolioSearch } from "@/components/PortfolioSearch"
 import { Timeline } from "@/components/Timeline"
 
 interface TimelineItem {
@@ -146,6 +147,31 @@ export default function PortfolioPage() {
     },
   ]
 
+  const expertise = [
+    { title: t("skills.marketAnalysis.title"), items: t.raw("skills.marketAnalysis.items") as string[] },
+    { title: t("skills.energyTech.title"), items: t.raw("skills.energyTech.items") as string[] },
+    { title: t("skills.dataTools.title"), items: t.raw("skills.dataTools.items") as string[] },
+    { title: t("skills.technical.title"), items: t.raw("skills.technical.items") as string[] },
+  ]
+
+  const searchEntries = [
+    ...projects.map((project, index) => ({
+      id: `project-${index}`, title: project.title, group: t("nav.projects"),
+      text: [project.description, ...project.tags].join(" · "),
+    })),
+    ...expertise.map((item, index) => ({
+      id: `skill-${index}`, title: item.title, group: t("nav.skills"), text: item.items.join(" · "),
+    })),
+    ...[experienceData, educationData].flatMap(items => items.map((item, index) => ({
+      id: `${item.type}-${index}`, title: item.title, group: t(`nav.${item.type}`),
+      text: [item.subtitle, item.date, item.description, ...(item.highlights ?? []), ...(item.skills ?? [])].join(" · "),
+    }))),
+    ...certificationsData.map((cert, index) => ({
+      id: `credential-${index}`, title: cert.title, group: t("search.credentials"),
+      text: [cert.issuer, cert.date, cert.description].join(" · "),
+    })),
+  ]
+
   const openAgentConversation = (agent: (typeof assistantAgents)[number]) => {
     window.dispatchEvent(
       new CustomEvent("portfolio-chat:open", {
@@ -160,156 +186,83 @@ export default function PortfolioPage() {
   return (
     <div className="overflow-x-hidden bg-background">
       <main>
-        <section
-          id="home"
-          className="relative scroll-mt-24 overflow-hidden border-b border-border/40 bg-background"
-        >
-          <div className="container relative mx-auto grid gap-10 px-6 pb-16 pt-24 md:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(380px,0.95fr)] lg:items-center lg:gap-12 lg:pb-20 lg:pt-32">
-            <motion.div {...fadeInUp} className="max-w-2xl z-10">
-              <h1 className="font-display max-w-4xl text-balance text-5xl font-medium leading-[1.05] tracking-tight text-foreground sm:text-7xl lg:text-8xl">
+        <section id="home" className="relative scroll-mt-24 border-b bg-[#f3f6fb] dark:bg-[#0b1323]">
+          <div className="mx-auto grid max-w-[1280px] items-center gap-9 px-6 pb-10 pt-24 sm:px-10 lg:grid-cols-[1.2fr_1fr] lg:gap-12 lg:pb-16 lg:pt-36">
+            <div className="min-w-0">
+              <p className="mb-4 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                <MapPin size={16} className="text-blue-700 dark:text-blue-300" />
+                {contactInfo.location}
+              </p>
+              <h1 className="font-display text-[clamp(3.7rem,7.6vw,7.35rem)] font-semibold leading-[1.05] text-[#122d56] dark:text-white">
                 {t("hero.name")}
               </h1>
-              <p className="mt-6 md:mt-8 max-w-2xl text-balance text-xl leading-8 text-foreground/80 sm:text-2xl font-light tracking-wide">
+              <p className="mt-3 text-xl font-medium tracking-tight text-blue-800 sm:text-3xl dark:text-blue-300">
                 {t("hero.title")}
               </p>
-              <p className="mt-4 md:mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-5 max-w-[555px] text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
                 {t("hero.description")}
               </p>
-
-              <div className="mt-8 flex flex-wrap gap-2.5">
-                <span className="rounded-md border border-border bg-transparent px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-foreground/80">
-                  Energy storage & power markets
-                </span>
-                <span className="rounded-md border border-border bg-transparent px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-foreground/80">
-                  Market intelligence & dashboards
-                </span>
-                <span className="rounded-md border border-border bg-transparent px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-foreground/80">
-                  M.Tech in Energy Technology
-                </span>
+              <div className="my-7 flex flex-wrap gap-3 text-sm font-semibold">
+                <a className="inline-flex items-center gap-2 rounded-lg bg-[#154aab] px-4 py-3.5 text-white hover:bg-blue-950 sm:px-6" href={`mailto:${contactInfo.email}`}>
+                  <Mail size={17} />{t("home.primaryCta")}
+                </a>
+                <a className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-background px-4 py-3.5 hover:border-blue-600 sm:px-6 dark:border-slate-700"
+                  href={withBasePath("/Vidya_Raut_Resume.md")} download="Vidya_Raut_Resume.md">
+                  <Download size={17} />{t("hero.downloadResume")}
+                </a>
               </div>
-
-              <div className="mt-12 flex flex-col gap-4 sm:flex-row">
-                <Button
-                  asChild
-                  size="lg"
-                  className="rounded-none bg-foreground px-10 text-background hover:bg-foreground/90 transition-all shadow-[0_4px_14px_0_rgba(0,0,0,0.1)] h-14 text-sm tracking-wide font-medium"
-                >
-                  <a href={`mailto:${contactInfo.email}`}>
-                    <Mail className="mr-2.5 h-4 w-4" />
-                    {t("home.primaryCta")}
-                  </a>
-                </Button>
-
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="rounded-none border-border bg-background px-10 hover:bg-secondary hover:border-foreground/20 transition-all h-14 text-sm tracking-wide font-medium"
-                >
-                  <a href={withBasePath("/Vidya_Raut_Resume.md")} target="_blank" rel="noopener noreferrer">
-                    <Download className="mr-2.5 h-4 w-4" />
-                    {t("hero.downloadResume")}
-                  </a>
-                </Button>
-              </div>
-
-              <div className="mt-10 flex flex-wrap items-center gap-6 text-[13px] tracking-wide text-muted-foreground uppercase">
-                <div className="inline-flex items-center gap-2.5">
-                  <MapPin className="h-4 w-4 text-foreground/60" />
-                  <span>
-                    {t("home.locationLabel")}: {contactInfo.location}
-                  </span>
-                </div>
-                <div className="inline-flex items-center gap-2.5">
-                  <Briefcase className="h-4 w-4 text-foreground/60" />
-                  <span>{t("home.focusLabel")}</span>
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              {...fadeInUp}
-              transition={{ ...fadeInUp.transition, delay: 0.15 }}
-              className="relative mx-auto w-full max-w-[460px] lg:ml-auto"
-            >
-              <div className="relative group">
-                {/* Minimalist shadow for depth, not glowing blur */}
-                <div className="absolute -inset-4 md:-inset-6 bg-border/5 scale-95 opacity-0 transition-opacity duration-700 group-hover:opacity-100 group-hover:scale-100" />
-                
-                {/* Sophisticated editorial frame */}
-                <div className="relative aspect-3/4 md:aspect-4/5 overflow-hidden bg-secondary w-full object-cover">
-                  {/* The inner frame border */}
-                  <div className="absolute inset-x-2 md:inset-x-4 inset-y-2 md:inset-y-4 border border-foreground/10 z-20 pointer-events-none" />
-                  
+              <PortfolioSearch entries={searchEntries} />
+            </div>
+            <div className="relative isolate mx-auto w-full max-w-[485px]">
+              <svg aria-hidden="true" viewBox="0 0 500 500" className="pointer-events-none absolute inset-0 -z-10 size-full">
+                <defs>
+                  <pattern id="dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1.8" fill="#4272b5" opacity=".52"/>
+                  </pattern>
+                </defs>
+                <rect x="322" y="12" width="170" height="175" fill="url(#dot-grid)" />
+                <rect x="5" y="301" width="160" height="190" fill="url(#dot-grid)" />
+                <path d="M21 155Q21 68 108 68H406V446H21Z" fill="#174b9b" />
+                <circle cx="414" cy="402" r="79" fill="#f19b5b" />
+                <circle cx="96" cy="96" r="78" fill="none" stroke="#eb9658" strokeWidth="2"/>
+              </svg>
+              <div className="relative mx-auto aspect-square w-full">
+                <div className="absolute inset-[8%] overflow-hidden rounded-bl-[26%] rounded-tr-[26%] border-[6px] border-white bg-muted shadow-xl dark:border-slate-800">
                   <Image
                     src={withBasePath("/home picture.jpeg")}
-                    alt="Vidya Raut"
+                    alt={t("hero.name")}
                     fill
-                    className="object-cover object-[center_top] scale-100 transition-transform group-hover:scale-105"
-                    style={{
-                      transitionDuration: "1500ms",
-                      transitionTimingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-                    }}
-                    sizes="(max-width: 900px) 100vw, 50vw"
+                    className="origin-[center_25%] scale-[1.49] object-cover object-[center_35%]"
+                    sizes="(max-width: 640px) 80vw, 410px"
                     priority
                   />
-                  
-                  {/* Simple refined vignette gradient at bottom */}
-                  <div className="absolute inset-x-0 bottom-0 bg-black p-6 sm:p-8 pt-6 text-white z-10">
-                    <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.3em] text-white/70 mb-3">
-                       {t("home.snapshotTitle")}
-                    </p>
-                    <p className="text-sm leading-relaxed text-white max-w-[280px] font-light">
-                      {t("home.snapshotBody")}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {metrics.slice(0, 2).map((metric, i) => (
-                    <motion.div
-                      key={metric.label}
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.4 + (i * 0.15) }}
-                      className="bg-background border border-border px-5 py-4 min-w-[140px] flex flex-col items-start gap-1"
-                    >
-                      <span className="font-display text-3xl text-foreground">
-                        {metric.value}
-                      </span>
-                      <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                        {metric.label}
-                      </span>
-                    </motion.div>
-                  ))}
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
-
-          <div className="container relative mx-auto border-t border-border/40 px-6 pb-16 pt-8 md:px-8">
-            <motion.div {...fadeInUp} transition={{ delay: 0.2 }}>
-              <div className="grid gap-10 md:grid-cols-[250px_1fr] lg:grid-cols-[300px_1fr] items-start">
-                <div>
-                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.25em] text-muted-foreground mb-4">
-                    {t("home.strengthsTitle")}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {t("home.strengthsDescription")}
-                  </p>
+          <div className="bg-[#112e57] text-white dark:bg-[#10203a]">
+            <dl className="mx-auto grid max-w-[1260px] grid-cols-3 items-start divide-x divide-white/20 px-3 py-7 sm:px-8 sm:py-9">
+              {metrics.map(metric => (
+                <div key={metric.label} className="flex flex-col-reverse items-center justify-center gap-2 px-2 text-center md:flex-row-reverse md:gap-5 md:px-6 md:text-left">
+                  <dt className="max-w-44 text-xs leading-snug text-blue-100 sm:text-base">{metric.label}</dt>
+                  <dd className="text-3xl font-semibold tracking-tight text-[#ffb882] sm:text-5xl">{metric.value}</dd>
                 </div>
-                <ul className="flex flex-wrap gap-3">
-                  {strengths.map((strength) => (
-                    <li
-                      key={strength}
-                      className="border border-border bg-background px-6 py-3 text-sm font-medium leading-tight text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary"
-                    >
-                      {strength}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </motion.div>
+              ))}
+            </dl>
+          </div>
+          <div className="mx-auto grid max-w-[1280px] gap-9 px-6 py-12 sm:px-10 lg:grid-cols-[1fr_1.3fr]">
+            <div>
+              <h2 className="font-display text-3xl font-semibold">{t("home.snapshotTitle")}</h2>
+              <p className="mt-2 leading-relaxed text-muted-foreground">{t("home.snapshotBody")}</p>
+              <p className="mt-4 text-sm font-medium text-primary">{t("home.focusLabel")}</p>
+            </div>
+            <div>
+              <h2 className="font-display text-3xl font-semibold">{t("home.strengthsTitle")}</h2>
+              <p className="mt-2 text-muted-foreground">{t("home.strengthsDescription")}</p>
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-sm marker:text-primary">
+                {strengths.map(strength => <li key={strength}>{strength}</li>)}
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -330,22 +283,11 @@ export default function PortfolioPage() {
               transition={{ ...fadeInUp.transition, delay: 0.1 }}
               className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto"
             >
-              <ExpertiseCard
-                title={t("skills.marketAnalysis.title")}
-                items={t.raw("skills.marketAnalysis.items") as string[]}
-              />
-              <ExpertiseCard
-                title={t("skills.energyTech.title")}
-                items={t.raw("skills.energyTech.items") as string[]}
-              />
-              <ExpertiseCard
-                title={t("skills.dataTools.title")}
-                items={t.raw("skills.dataTools.items") as string[]}
-              />
-              <ExpertiseCard
-                title={t("skills.technical.title")}
-                items={t.raw("skills.technical.items") as string[]}
-              />
+              {expertise.map((item, index) => (
+                <div id={`skill-${index}`} key={item.title} tabIndex={-1} className="portfolio-result">
+                  <ExpertiseCard {...item} />
+                </div>
+              ))}
             </motion.div>
           </div>
         </section>
@@ -364,12 +306,14 @@ export default function PortfolioPage() {
             <div className="grid gap-8 lg:grid-cols-3">
               {projects.map((project, index) => (
                 <motion.div
+                  id={`project-${index}`}
+                  tabIndex={-1}
                   key={project.title}
                   {...fadeInUp}
                   transition={{ ...fadeInUp.transition, delay: 0.1 * index }}
-                  className="group"
+                  className="group portfolio-result"
                 >
-                  <div className="h-full border border-border/70 bg-background p-8 sm:p-10 transition-all duration-500 hover:border-foreground/20 hover:shadow-[0_20px_40px_rgba(0,0,0,0.04)] select-none">
+                  <div className="h-full border border-border/70 bg-background p-8 sm:p-10 transition-all duration-500 hover:border-foreground/20 hover:shadow-[0_20px_40px_rgba(0,0,0,0.04)]">
                     <div className="flex flex-col h-full">
                       <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-muted-foreground">
                         Project 0{index + 1}
@@ -404,7 +348,7 @@ export default function PortfolioPage() {
                 className="rounded-none px-10 border-foreground/20 bg-transparent hover:bg-foreground hover:text-background transition-all font-medium text-foreground h-14 tracking-wide text-sm"
               >
                 <Link href={`/${locale}/projects`}>
-                  Explore all projects
+                  {t("home.secondaryCta")}
                   <ArrowRight className="ml-3 h-4 w-4" />
                 </Link>
               </Button>
@@ -481,6 +425,9 @@ export default function PortfolioPage() {
             <div className="grid gap-6 md:grid-cols-3">
               {certificationsData.map((cert, index) => (
                 <motion.div
+                  id={`credential-${index}`}
+                  tabIndex={-1}
+                  className="portfolio-result"
                   key={`${cert.title}-${cert.date}`}
                   {...fadeInUp}
                   transition={{ ...fadeInUp.transition, delay: 0.1 * index }}

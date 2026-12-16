@@ -134,7 +134,7 @@ export function Navigation() {
             </div>
           </Link>
 
-          <div className="hidden items-center gap-1 min-[900px]:flex">
+          <div className="hidden items-center gap-1 min-[1180px]:flex">
             {navigation.map((item) => (
               <a
                 key={item.name}
@@ -198,7 +198,7 @@ export function Navigation() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 min-[900px]:hidden">
+          <div className="flex items-center gap-2 min-[1180px]:hidden">
             <Button
               variant="ghost"
               size="icon"
@@ -216,6 +216,7 @@ export function Navigation() {
               size="icon"
               onClick={() => setIsOpen((prev) => !prev)}
               className="rounded-full text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+              aria-expanded={isOpen}
               aria-label="Toggle menu"
             >
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -230,7 +231,7 @@ export function Navigation() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="mt-3 overflow-hidden rounded-[1.75rem] border border-border bg-background shadow-2xl min-[900px]:hidden"
+            className="mt-3 overflow-hidden rounded-[1.75rem] border border-border bg-background shadow-2xl min-[1180px]:hidden"
           >
             <div className="container mx-auto max-h-[calc(100vh-4rem)] space-y-2 overflow-y-auto px-4 py-4">
               {navigation.map((item) => {
