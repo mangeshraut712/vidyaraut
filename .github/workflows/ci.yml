@@ -76,3 +76,6 @@ jobs:
 
       - name: Backend unit tests
         run: python -m unittest tests.test_fastapi_backend
+
+      - name: FastAPI routing and upstream tests
+        run: python -m unittest tests.test_fastapi_routing
