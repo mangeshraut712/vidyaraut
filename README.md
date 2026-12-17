@@ -1,4 +1,4 @@
-# Vidya Raut - Portfolio Website
+# Vidya Raut · Portfolio
 
 <div align="center">
 
@@ -18,6 +18,10 @@
 </div>
 
 ---
+
+Browse the published portfolio first. For content changes, compare the résumé with the rendered pages and check the browser journeys.
+
+[Résumé](public/Vidya_Raut_Resume.md) · [Site source](src) · [Browser checks](docs/E2E.md)
 
 ## ✨ Key Features
 
