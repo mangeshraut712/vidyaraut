@@ -188,7 +188,7 @@ Framed captures of the live app (current UI).
 
 ### Prerequisites
 
-- **Node.js** 20 or higher
+- **Node.js** 22.22.3+ within 22.x or 24.8 through 26.x
 - **npm**
 - **Python 3.11+** if you want the optional FastAPI backend
 
@@ -439,7 +439,7 @@ _High-level flow of the deployed web experience and supporting services._
 
 ### Functional browser verification
 
-Run `npm run build` and `npm run test:e2e` on Node 22.22.3+ or 24.8+.
+Run `npm run build` and `npm run test:e2e` on a supported Node version listed above.
 [Browser journeys](docs/E2E.md) cover navigation, locales, theme, mobile controls,
 resume download, contact email drafts, keyless chat and selected project details.
 The home page and catalogue use the same translated projects and stable anchors.
