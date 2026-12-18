@@ -443,3 +443,5 @@ Run `npm run build` and `npm run test:e2e` on a supported Node version listed ab
 [Browser journeys](docs/E2E.md) cover navigation, locales, theme, mobile controls,
 resume download, contact email drafts, keyless chat and selected project details.
 The home page and catalogue use the same translated projects and stable anchors.
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
