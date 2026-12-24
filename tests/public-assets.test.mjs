@@ -26,6 +26,11 @@ test('root and locale pages expose a reachable social-preview image', async () =
       `the ${name} should expose the checked-in social-preview image`,
     )
     assert.ok(
+      page.includes('property="og:image:width" content="1836"') &&
+        page.includes('property="og:image:height" content="2249"'),
+      `the ${name} should describe the actual JPEG dimensions`,
+    )
+    assert.ok(
       page.includes(`name="twitter:image" content="${socialImageUrl}"`),
       `the ${name} should expose the checked-in Twitter image`,
     )
@@ -36,11 +41,13 @@ test('the locale homepage keeps rendered image assets inside the static-site bas
   const homepage = await readFile(new URL('../out/en/index.html', import.meta.url), 'utf8')
 
   assert.ok(
-    homepage.includes('href="/vidyaraut/home picture.jpeg"'),
+    homepage.includes('href="/vidyaraut/home picture.jpeg"') &&
+      homepage.includes('src="/vidyaraut/home picture.jpeg"'),
     'the priority homepage image should retain the GitHub Pages base path',
   )
   assert.ok(
-    !homepage.includes('href="/home picture.jpeg"'),
+    !homepage.includes('href="/home picture.jpeg"') &&
+      !homepage.includes('src="/home picture.jpeg"'),
     'the priority homepage image should not request from the domain root',
   )
   assert.ok(

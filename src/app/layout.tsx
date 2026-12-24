@@ -74,8 +74,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: socialImageUrl,
-        width: 1200,
-        height: 630,
+        width: 1836,
+        height: 2249,
         alt: "Vidya Raut - Energy Technology Analyst",
       },
     ],
