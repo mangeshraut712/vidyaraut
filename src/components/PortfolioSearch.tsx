@@ -14,6 +14,7 @@ type SearchEntry = {
 export function PortfolioSearch({ entries }: { entries: SearchEntry[] }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const composing = useRef(false)
   const [query, setQuery] = useState("")
   const t = useTranslations("search")
 
@@ -24,6 +25,7 @@ export function PortfolioSearch({ entries }: { entries: SearchEntry[] }) {
 
   useEffect(() => {
     function onShortcut(event: KeyboardEvent) {
+      if (composing.current || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
         open()
@@ -57,17 +59,30 @@ export function PortfolioSearch({ entries }: { entries: SearchEntry[] }) {
         <kbd aria-hidden className="ml-auto hidden rounded border bg-muted px-2 py-0.5 text-xs text-muted-foreground sm:inline">⌘ / Ctrl K</kbd>
       </button>
       <dialog ref={dialog} aria-label={t("label")}
+        onCancel={event => {
+          // A platform close request can also arrive without a keydown.
+          if (composing.current) event.preventDefault()
+        }}
         className="fixed inset-0 m-auto w-[min(92vw,620px)] rounded-xl border border-border bg-background text-foreground shadow-2xl backdrop:bg-slate-950/60">
         <div className="flex items-center gap-3 border-b px-4 py-3">
           <Search size={18} aria-hidden />
           <input type="search" ref={input} value={query} aria-label={t("label")} placeholder={t("label")}
+            onCompositionStart={() => { composing.current = true }}
+            onCompositionEnd={() => { composing.current = false }}
+            onBlur={() => { composing.current = false }}
             onChange={event => setQuery(event.target.value)}
             onKeyDown={event => {
+              if (event.defaultPrevented) return
+              if (composing.current || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) {
+                // Block native dialog dismissal while the input method owns Escape.
+                if (event.key === "Escape") event.preventDefault()
+                return
+              }
               if (event.key === "Escape") {
                 event.preventDefault()
                 dialog.current?.close()
               }
-              if (event.key === "Enter" && !event.nativeEvent.isComposing && matches.length) {
+              if (event.key === "Enter" && matches.length) {
                 event.preventDefault()
                 goTo(matches[0].id)
               }
