@@ -49,7 +49,7 @@ export default function SkillsPage() {
     <div className="min-h-screen bg-background pt-24">
       <div className="container mx-auto max-w-7xl px-6 pb-16 md:px-8 sm:pb-20">
         <motion.div {...fadeInUp}>
-          <PageBackButton fallbackHref={`/${locale}#skills`} label="Back to skills overview" />
+          <PageBackButton href={`/${locale}/#skills`} label="Back to skills overview" />
           <div className="mt-8">
             <SectionIntro
               heading="h1"
