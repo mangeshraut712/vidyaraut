@@ -133,7 +133,11 @@ test('clipboard failure keeps puzzle text available and a retry copies the edite
   });
   await clue.fill('  Edited clue  ');
   await copy.tap();
-  await expect(browser.locator('#game [role="status"]')).toContainText('Copied');
+  const feedback = browser.locator('#game [role="status"]');
+  await expect(feedback).toContainText('Copied');
+  // The action keeps its name while the status announces success.
+  await expect(copy).toBeVisible();
+  await expect(feedback).toContainText('Copied');
   await expect(browser.locator('body')).toHaveAttribute('data-copied', 'Edited clue');
 });
 

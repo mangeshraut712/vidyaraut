@@ -26,6 +26,8 @@ export function CopyTextButton({ text, compact = false }: { text: string; compac
     }
   }
 
+  const statusClass = compact ? "ml-2 text-xs" : "self-center text-sm"
+
   return (
     <>
       <button
@@ -38,9 +40,9 @@ export function CopyTextButton({ text, compact = false }: { text: string; compac
           : buttonVariants({ variant: "outline", className: "rounded-full" })}
       >
         <Copy aria-hidden="true" className={compact ? "h-3 w-3" : "mr-2 h-4 w-4"} />
-        {state === "done" ? t("copied") : compact ? t("copy") : t("copyText")}
+        {compact ? t("copy") : t("copyText")}
       </button>
-      <span role="status" className={state === "failed" ? "block w-full text-sm" : "sr-only"}>
+      <span role="status" className={state === "failed" ? "block w-full text-sm" : state === "done" ? statusClass : "sr-only"}>
         {state === "failed" ? t("manual") : state === "done" ? t("copied") : ""}
       </span>
     </>
