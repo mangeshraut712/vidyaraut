@@ -24,3 +24,7 @@ The Pages export has no API server. Run the separate FastAPI tests with
 They cover malformed JSON, invalid roles and content, request budgets and the
 keyless fallback. The browser does not open email or LinkedIn destinations.
 Third-party gameplay and live model behavior are outside this suite.
+
+The chat dictation journey uses simulated recognition events without microphone access.
+Clear, switching agents, closing chat and sending discard pending speech. An explicit
+Stop still accepts the final words.
