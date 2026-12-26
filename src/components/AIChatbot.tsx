@@ -212,11 +212,19 @@ export function AIChatbot() {
     }
   }, [isOpen])
 
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return
-    }
+  const discardDictation = useCallback(() => {
+    // Invalidate callbacks before aborting, including any already queued results.
+    const recognition = recognitionRef.current
+    recognitionRef.current = null
+    recognition?.abort()
+    setIsListening(false)
+    setDictationError(null)
+  }, [])
 
+  useEffect(() => discardDictation, [discardDictation])
+
+  const startDictation = () => {
+    setDictationError(null)
     const Recognition =
       window.SpeechRecognition ?? window.webkitSpeechRecognition
 
@@ -225,16 +233,16 @@ export function AIChatbot() {
     }
 
     const recognition = new Recognition()
+    recognitionRef.current = recognition
     recognition.continuous = false
     recognition.interimResults = false
-    recognition.onstart = () => {
-      setDictationError(null)
-      setIsListening(true)
-    }
     recognition.onend = () => {
+      if (recognitionRef.current !== recognition) return
+      recognitionRef.current = null
       setIsListening(false)
     }
     recognition.onresult = (event) => {
+      if (recognitionRef.current !== recognition) return
       let transcript = ""
 
       for (let index = event.resultIndex; index < event.results.length; index += 1) {
@@ -257,6 +265,8 @@ export function AIChatbot() {
       inputRef.current?.focus()
     }
     recognition.onerror = (event) => {
+      if (recognitionRef.current !== recognition) return
+      recognitionRef.current = null
       setIsListening(false)
       setDictationError(
         event.error === "not-allowed"
@@ -265,17 +275,20 @@ export function AIChatbot() {
       )
     }
 
-    recognitionRef.current = recognition
+    recognition.lang =
+      selectedAgent === "puzzle"
+        ? "mr-IN"
+        : window.navigator.language || "en-IN"
 
-    return () => {
-      recognition.onstart = null
-      recognition.onend = null
-      recognition.onresult = null
-      recognition.onerror = null
-      recognition.abort()
+    try {
+      setIsListening(true)
+      recognition.start()
+    } catch {
       recognitionRef.current = null
+      setIsListening(false)
+      setDictationError("Free browser dictation is unavailable right now.")
     }
-  }, [])
+  }
 
   const resetConversation = useCallback((agent: AssistantAgentId) => {
     requestRef.current?.abort()
@@ -284,10 +297,8 @@ export function AIChatbot() {
     setMessages([createAssistantMessage(agent)])
     setInput("")
     setIsTyping(false)
-    setDictationError(null)
-    setIsListening(false)
-    recognitionRef.current?.stop()
-  }, [])
+    discardDictation()
+  }, [discardDictation])
 
   const handleAgentChange = (agent: AssistantAgentId) => {
     setSelectedAgent(agent)
@@ -297,6 +308,7 @@ export function AIChatbot() {
   const handleSend = useCallback(async (messageText?: string, forcedAgent?: AssistantAgentId) => {
     const text = (messageText ?? input).trim()
     if (!text || requestRef.current) return
+    discardDictation()
     const request = new AbortController()
     requestRef.current = request
 
@@ -397,7 +409,7 @@ export function AIChatbot() {
         setIsTyping(false)
       }
     }
-  }, [input, messages, selectedAgent])
+  }, [discardDictation, input, messages, selectedAgent])
 
   useEffect(() => {
     const handleOpen = (event: Event) => {
@@ -446,26 +458,11 @@ export function AIChatbot() {
   const toggleDictation = () => {
     const recognition = recognitionRef.current
 
-    if (!recognition) {
-      return
-    }
-
-    setDictationError(null)
-
+    // Honor the displayed action even if recognition ended before React repainted.
     if (isListening) {
-      recognition.stop()
-      return
-    }
-
-    recognition.lang =
-      selectedAgent === "puzzle"
-        ? "mr-IN"
-        : window.navigator.language || "en-IN"
-
-    try {
-      recognition.start()
-    } catch {
-      recognition.stop()
+      recognition?.stop()
+    } else if (!recognition) {
+      startDictation()
     }
   }
 
@@ -510,7 +507,10 @@ export function AIChatbot() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-background hover:bg-background/20"
-                      onClick={() => setIsOpen(false)}
+                      onClick={() => {
+                        discardDictation()
+                        setIsOpen(false)
+                      }}
                       aria-label="Close chat"
                       title="Close chat"
                     >
