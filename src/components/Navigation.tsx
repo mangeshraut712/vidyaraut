@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -25,10 +25,24 @@ import { Button } from "@/components/ui/button"
 import { withBasePath } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
+// Keep exiting links out of the tab order while the closing animation finishes.
+function MenuPresence({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return (
+    <div inert={!open}>
+      <AnimatePresence>{children}</AnimatePresence>
+    </div>
+  )
+}
+
 export function Navigation() {
-  const [isOpen, setIsOpen] = useState(false)
+  const [menu, setMenu] = useState<"mobile" | "language" | null>(null)
+  const isOpen = menu === "mobile"
+  const isLangMenuOpen = menu === "language"
   const [scrolled, setScrolled] = useState(false)
-  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false)
+  const mobileToggle = useRef<HTMLButtonElement>(null)
+  const languageToggle = useRef<HTMLButtonElement>(null)
+  const mobilePanel = useRef<HTMLDivElement>(null)
+  const languagePanel = useRef<HTMLDivElement>(null)
   const { resolvedTheme, setTheme } = useTheme()
   const pathname = usePathname()
   const router = useRouter()
@@ -54,12 +68,17 @@ export function Navigation() {
       ? href
       : withBasePath(`/${currentLocale}${href}`)
 
+  const toggleMenu = (button: HTMLButtonElement, target: "mobile" | "language") => {
+    // A pointer click does not focus buttons in every browser. Keep Escape in the nav.
+    button.focus({ preventScroll: true })
+    setMenu(menu === target ? null : target)
+  }
+
   const switchLanguage = (newLocale: string) => {
     const segments = pathname.split("/")
     segments[1] = newLocale
     router.push(segments.join("/") + window.location.search + window.location.hash)
-    setIsLangMenuOpen(false)
-    setIsOpen(false)
+    setMenu(null)
   }
 
   useEffect(() => {
@@ -68,8 +87,28 @@ export function Navigation() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
+  useEffect(() => {
+    if (!menu) return
+
+    const desktop = window.matchMedia("(min-width: 1180px)")
+    const dismiss = () => {
+      const panel = menu === "mobile" ? mobilePanel : languagePanel
+      if (panel.current?.contains(document.activeElement)) {
+        const trigger = desktop.matches ? languageToggle : mobileToggle
+        trigger.current?.focus({ preventScroll: true })
+      }
+      setMenu(null)
+    }
+    window.addEventListener("popstate", dismiss)
+    desktop.addEventListener("change", dismiss)
+    return () => {
+      window.removeEventListener("popstate", dismiss)
+      desktop.removeEventListener("change", dismiss)
+    }
+  }, [menu])
+
   const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    setIsOpen(false)
+    setMenu(null)
     // Native section links update the fragment used by the language switcher.
     if (isHomePage || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
 
@@ -79,6 +118,13 @@ export function Navigation() {
 
   return (
     <motion.nav
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.defaultPrevented || !menu) return
+        event.preventDefault()
+        const trigger = isOpen ? mobileToggle : languageToggle
+        trigger.current?.focus({ preventScroll: true })
+        setMenu(null)
+      }}
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       className={cn(
@@ -143,16 +189,19 @@ export function Navigation() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setIsLangMenuOpen((prev) => !prev)}
+                onClick={(event) => toggleMenu(event.currentTarget, "language")}
                 className="rounded-full text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+                ref={languageToggle}
+                aria-expanded={isLangMenuOpen}
                 aria-label="Change language"
               >
                 <Globe className="h-4 w-4" />
               </Button>
 
-              <AnimatePresence>
+              <MenuPresence open={isLangMenuOpen}>
                 {isLangMenuOpen && (
                   <motion.div
+                    ref={languagePanel}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 10 }}
@@ -174,7 +223,7 @@ export function Navigation() {
                     ))}
                   </motion.div>
                 )}
-              </AnimatePresence>
+              </MenuPresence>
             </div>
           </div>
 
@@ -194,9 +243,10 @@ export function Navigation() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setIsOpen((prev) => !prev)}
+              onClick={(event) => toggleMenu(event.currentTarget, "mobile")}
               className="rounded-full text-muted-foreground hover:bg-primary/5 hover:text-foreground"
               aria-expanded={isOpen}
+              ref={mobileToggle}
               aria-label="Toggle menu"
             >
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -205,9 +255,10 @@ export function Navigation() {
         </div>
       </div>
 
-      <AnimatePresence>
+      <MenuPresence open={isOpen}>
         {isOpen && (
           <motion.div
+            ref={mobilePanel}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
@@ -253,7 +304,7 @@ export function Navigation() {
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </MenuPresence>
     </motion.nav>
   )
 }
