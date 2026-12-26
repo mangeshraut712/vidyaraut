@@ -106,8 +106,10 @@ test('leaving a chat discards late dictation but Stop keeps its final words', as
       onresult?: (event: unknown) => void;
       onend?: () => void;
       start() {
+        document.body.dataset.starts = String(Number(document.body.dataset.starts ?? 0) + 1);
         const result = this.onresult;
         const end = this.onend;
+        window.addEventListener('fixture-end', () => end?.(), { once: true });
         window.addEventListener('fixture-final', () => {
           result?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'fixture' } }] });
           end?.();
@@ -123,6 +125,15 @@ test('leaving a chat discards late dictation but Stop keeps its final words', as
   const tap = (name: string) => screen.getByRole('button', name, { exact: true }).tap();
   const input = browser.locator('form:has([aria-label="Send message"]) textarea');
   await tap('Toggle chat');
+  await tap('Start dictation');
+  const starts = await browser.evaluate(() => {
+    const stop = document.querySelector<HTMLButtonElement>('[aria-label="Stop dictation"]')!;
+    window.dispatchEvent(new Event('fixture-end'));
+    stop.click();
+    return document.body.dataset.starts ?? null;
+  });
+  expect(starts).toBe('1');
+  await expect(screen.getByRole('button', 'Start dictation')).toBeVisible();
   for (const action of ['Clear chat', 'Puzzle', 'Close chat']) {
     await input.fill('draft');
     await browser.evaluate(() => delete document.body.dataset.aborted);

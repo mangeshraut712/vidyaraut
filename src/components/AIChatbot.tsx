@@ -458,10 +458,10 @@ export function AIChatbot() {
   const toggleDictation = () => {
     const recognition = recognitionRef.current
 
-    if (recognition) {
-      // An explicit Stop should still deliver the final transcript.
-      recognition.stop()
-    } else {
+    // Honor the displayed action even if recognition ended before React repainted.
+    if (isListening) {
+      recognition?.stop()
+    } else if (!recognition) {
       startDictation()
     }
   }
