@@ -24,6 +24,7 @@ export function PortfolioSearch({ entries }: { entries: SearchEntry[] }) {
 
   useEffect(() => {
     function onShortcut(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
         open()
@@ -63,11 +64,12 @@ export function PortfolioSearch({ entries }: { entries: SearchEntry[] }) {
           <input type="search" ref={input} value={query} aria-label={t("label")} placeholder={t("label")}
             onChange={event => setQuery(event.target.value)}
             onKeyDown={event => {
+              if (event.defaultPrevented || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
               if (event.key === "Escape") {
                 event.preventDefault()
                 dialog.current?.close()
               }
-              if (event.key === "Enter" && !event.nativeEvent.isComposing && matches.length) {
+              if (event.key === "Enter" && matches.length) {
                 event.preventDefault()
                 goTo(matches[0].id)
               }

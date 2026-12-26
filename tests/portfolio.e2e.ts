@@ -172,3 +172,27 @@ for (const [index, project] of featuredCases.entries()) {
     await expect(browser.locator(`#${project.id}`)).toContainText(project.description);
   });
 }
+
+test('portfolio search leaves candidate selection keys to the input method', async ({ app, screen, browser }) => {
+  await app.open('/vidyaraut/en/');
+  await screen.getByRole('button', 'Search the portfolio').click();
+  const search = screen.getByRole('searchbox');
+  await search.fill('battery');
+  const handled = await browser.evaluate(() => {
+    const input = document.querySelector('dialog[open] input[type="search"]');
+    if (!input) throw new Error('Expected an open portfolio search');
+    return [
+      { key: 'k', ctrlKey: true, isComposing: true },
+      { key: 'Enter', keyCode: 229 },
+      { key: 'Escape', isComposing: true },
+    ].map(options => {
+      const event = new KeyboardEvent('keydown', { ...options, bubbles: true, cancelable: true });
+      input.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+  });
+  expect(handled).toEqual([false, false, false]);
+  await expect(search).toBeVisible();
+  await search.press('Escape');
+  await expect(search).toBeHidden();
+});
