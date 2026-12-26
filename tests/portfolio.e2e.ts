@@ -45,6 +45,15 @@ test('changing language preserves the selected project and query', async ({ app,
   await expect(browser.locator('#project-1')).toBeAttached();
 });
 
+test('language switching follows the latest section instead of the incoming fragment', async ({ app, screen, browser }) => {
+  await app.open('/vidyaraut/en/?view=case%20study#skills');
+  await browser.locator('nav').getByRole('link', 'Education').tap();
+  await expect(browser).toHaveURL('/vidyaraut/en/?view=case%20study#education');
+  await screen.getByRole('button', 'Change language').tap();
+  await screen.getByRole('button', 'Hindi').tap();
+  await expect(browser).toHaveURL('/vidyaraut/hi/?view=case%20study#education');
+});
+
 test('changing language on mobile keeps the section anchor', async ({ app, screen, browser }) => {
   await browser.setViewport({ width: 375, height: 812 });
   await app.open('/vidyaraut/en/#education');

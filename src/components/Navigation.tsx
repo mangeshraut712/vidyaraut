@@ -69,32 +69,12 @@ export function Navigation() {
   }, [])
 
   const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault()
     setIsOpen(false)
+    // Native section links update the fragment used by the language switcher.
+    if (isHomePage || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
 
-    if (!href.startsWith("#")) {
-      router.push(href)
-      return
-    }
-
-    if (!isHomePage && href.startsWith("#")) {
-      router.push(`/${currentLocale}${href}`)
-      return
-    }
-
-    setTimeout(() => {
-      const element = document.querySelector(href)
-      if (!element) return
-
-      const headerOffset = 88
-      const elementPosition = element.getBoundingClientRect().top
-      const offsetPosition = elementPosition + window.scrollY - headerOffset
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      })
-    }, 200)
+    e.preventDefault()
+    router.push(`/${currentLocale}${href}`)
   }
 
   return (
