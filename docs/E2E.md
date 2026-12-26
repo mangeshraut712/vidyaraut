@@ -6,6 +6,7 @@ Run `npm ci`, `npx playwright install chromium`, then `npm run build` and `npm r
 
 | Journey in tests/portfolio.e2e.ts | Meaningful outcome | Boundary |
 | --- | --- | --- |
+| overview links in tests/overview.e2e.ts | Projects, skills and certifications return to the named destination in the current language | Start from an unrelated history entry |
 | entry locale redirect and catalogue | Root redirects to English and the project link opens the catalogue | Actual static export and link |
 | each featured project details (3 tests) | Selected canonical title, description and tags appear in its own dialog; keyboard/click dismissal restores focus | Shared catalogue records and stable ids; catalogue identity parity |
 | home sections and cross-page navigation | Clicking Projects from skills page reaches home project content; all navigation sections exist | Actual app |
