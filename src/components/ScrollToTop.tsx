@@ -36,9 +36,11 @@ export function ScrollToTop() {
     }, [handleScroll])
 
     const scrollToTop = () => {
+        // The trigger unmounts near the top, so move focus before scrolling.
+        document.getElementById("portfolio-home-link")?.focus({ preventScroll: true })
         window.scrollTo({
             top: 0,
-            behavior: "smooth",
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         })
     }
 

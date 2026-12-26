@@ -91,6 +91,7 @@ export function Navigation() {
       <div className="container mx-auto px-6 md:px-8">
         <div className="flex h-16 md:h-20 items-center justify-between">
           <Link
+            id="portfolio-home-link"
             href={isHomePage ? "#home" : `/${currentLocale}`}
             onClick={isHomePage ? (e) => handleScrollTo(e, "#home") : undefined}
             className="group flex items-center gap-4"
