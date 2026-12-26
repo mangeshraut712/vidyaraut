@@ -110,6 +110,49 @@ test('chat uses the offline portfolio guide and clears and closes the conversati
   await expect(screen.getByRole('button', 'Send message')).toBeHidden();
 });
 
+test('clipboard failure keeps puzzle text available and a retry copies the edited clue', async ({ app, browser, screen }) => {
+  await app.open('/vidyaraut/en/');
+  await browser.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); } },
+    });
+    return null;
+  });
+  const clue = browser.locator('#game textarea');
+  await clue.fill('First clue');
+  const copy = screen.getByRole('button', 'Copy text', { exact: true });
+  await copy.tap();
+  await expect(browser.locator('#game [role="status"]')).toContainText('Select the text and copy it manually.');
+  await expect(clue).toHaveValue('First clue');
+  await browser.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+    });
+    return null;
+  });
+  await clue.fill('  Edited clue  ');
+  await copy.tap();
+  const feedback = browser.locator('#game [role="status"]');
+  await expect(feedback).toContainText('Copied');
+  // The action keeps its name while the status announces success.
+  await expect(copy).toBeVisible();
+  await expect(browser.locator('body')).toHaveAttribute('data-copied', 'Edited clue');
+});
+
+test('chat offers manual copying when the Clipboard API is missing', async ({ app, browser, screen }) => {
+  await app.open('/vidyaraut/en/');
+  await browser.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined });
+    return null;
+  });
+  await screen.getByRole('button', 'Toggle chat').tap();
+  await screen.getByRole('button', 'What are her strongest technical skills?').tap();
+  await screen.getByRole('button', 'Copy', { exact: true }).tap();
+  await expect(screen.getByText('Select the text and copy it manually.')).toBeVisible();
+  await expect(screen.getByText(/documented skills include Advanced Excel/, { exact: false })).toBeVisible();
+});
+
 test('chat rejects empty input and answers locally when external services are unavailable', async ({ app, screen, browser }) => {
   await app.open('/vidyaraut/en/');
   await screen.getByRole('button', 'Toggle chat').tap();

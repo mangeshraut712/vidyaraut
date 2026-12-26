@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
-import { AlertCircle, Bot, Copy, ExternalLink, Puzzle, RotateCcw } from "lucide-react"
+import { AlertCircle, Bot, ExternalLink, Puzzle, RotateCcw } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { SectionIntro } from "@/components/SectionIntro"
+import { CopyTextButton } from "@/components/CopyTextButton"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
@@ -23,7 +24,6 @@ export function Game() {
   const [iframeKey, setIframeKey] = useState(0)
   const [gameState, setGameState] = useState<"idle" | "loading" | "ready" | "slow">("idle")
   const [puzzleDraft, setPuzzleDraft] = useState("")
-  const [copyState, setCopyState] = useState<"idle" | "done">("idle")
 
   const samplePrompts = [
     "Give me a hint for this Marathi crossword clue:",
@@ -63,16 +63,6 @@ export function Game() {
         },
       })
     )
-  }
-
-  const copyDraft = async () => {
-    if (!puzzleDraft.trim()) {
-      return
-    }
-
-    await navigator.clipboard.writeText(puzzleDraft.trim())
-    setCopyState("done")
-    window.setTimeout(() => setCopyState("idle"), 1600)
   }
 
   return (
@@ -218,16 +208,7 @@ export function Game() {
                   <Bot className="mr-2 h-4 w-4" />
                   Ask Puzzle Helper
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="rounded-full"
-                  onClick={copyDraft}
-                  disabled={!puzzleDraft.trim()}
-                >
-                  <Copy className="mr-2 h-4 w-4" />
-                  {copyState === "done" ? "Copied" : "Copy text"}
-                </Button>
+                <CopyTextButton key={puzzleDraft} text={puzzleDraft.trim()} />
               </div>
               <div className="mt-5 inline-flex items-start gap-2 rounded-2xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-left text-xs leading-6 text-foreground/80">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
