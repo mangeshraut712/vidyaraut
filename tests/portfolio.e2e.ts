@@ -99,6 +99,58 @@ test('contact validates fields and prepares a truthful email draft without sendi
   await expect(screen.getByRole('link', 'Open email draft')).toBeHidden();
 });
 
+test('leaving a chat discards late dictation but Stop keeps its final words', async ({ app, browser, screen }) => {
+  await browser.addInitScript(() => {
+    class FakeRecognition {
+      onstart?: () => void;
+      onresult?: (event: unknown) => void;
+      onend?: () => void;
+      start() {
+        const result = this.onresult;
+        const end = this.onend;
+        window.addEventListener('fixture-final', () => {
+          result?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'fixture' } }] });
+          end?.();
+        }, { once: true });
+        this.onstart?.();
+      }
+      stop() {}
+      abort() { document.body.dataset.aborted = 'yes'; }
+    }
+    Object.defineProperty(window, 'SpeechRecognition', { value: FakeRecognition });
+  });
+  await app.open('/vidyaraut/en/');
+  const tap = (name: string) => screen.getByRole('button', name, { exact: true }).tap();
+  const input = browser.locator('form:has([aria-label="Send message"]) textarea');
+  await tap('Toggle chat');
+  for (const action of ['Clear chat', 'Puzzle', 'Close chat']) {
+    await input.fill('draft');
+    await browser.evaluate(() => delete document.body.dataset.aborted);
+    await tap('Start dictation');
+    await tap(action);
+    if (action === 'Close chat') {
+      await expect(screen.getByRole('button', 'Close chat')).toBeHidden();
+      await tap('Toggle chat');
+    }
+    await browser.evaluate(() => window.dispatchEvent(new Event('fixture-final')));
+    expect(await browser.evaluate(() => document.body.dataset.aborted ?? null)).toBe('yes');
+    await expect(input).toHaveValue(action === 'Close chat' ? 'draft' : '');
+  }
+  await tap('Start dictation');
+  await tap('Stop dictation');
+  await browser.evaluate(() => window.dispatchEvent(new Event('fixture-final')));
+  await expect(input).toHaveValue('draft fixture');
+
+  await browser.evaluate(() => delete document.body.dataset.aborted);
+  await tap('Start dictation');
+  await tap('Send message');
+  expect(await browser.evaluate(() => document.body.dataset.aborted ?? null)).toBe('yes');
+  await expect(input).toHaveValue('');
+  await input.fill('next draft');
+  await browser.evaluate(() => window.dispatchEvent(new Event('fixture-final')));
+  await expect(input).toHaveValue('next draft');
+});
+
 test('chat uses the offline portfolio guide and clears and closes the conversation', async ({ app, screen }) => {
   await app.open('/vidyaraut/en/');
   await screen.getByRole('button', 'Toggle chat').tap();
