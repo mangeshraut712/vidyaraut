@@ -191,8 +191,35 @@ test('portfolio search leaves candidate selection keys to the input method', asy
       return event.defaultPrevented;
     });
   });
-  expect(handled).toEqual([false, false, false]);
+  // Only Escape needs its browser default suppressed to keep the native dialog open.
+  expect(handled).toEqual([false, false, true]);
   await expect(search).toBeVisible();
   await search.press('Escape');
+  await expect(search).toBeHidden();
+});
+
+test('native dialog cancellation respects an active composition session', async ({ app, screen, browser }) => {
+  await app.open('/vidyaraut/en/');
+  await screen.getByRole('button', 'Search the portfolio').click();
+  const search = screen.getByRole('searchbox');
+  await expect(search).toBeVisible();
+  const stayedOpen = await browser.evaluate(() => {
+    const input = document.querySelector('dialog[open] input[type="search"]');
+    if (!input) throw new Error('Expected an open portfolio search');
+    input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    const dialog = input.closest('dialog');
+    if (!dialog) throw new Error('Expected the search dialog');
+    dialog.requestClose();
+    return dialog.open;
+  });
+  expect(stayedOpen).toBe(true);
+  await browser.keyboard.press('Escape');
+  await expect(search).toBeVisible();
+  await browser.evaluate(() => {
+    const input = document.querySelector('dialog[open] input[type="search"]');
+    if (!input) throw new Error('Expected an open portfolio search');
+    return input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+  });
+  await browser.keyboard.press('Escape');
   await expect(search).toBeHidden();
 });
