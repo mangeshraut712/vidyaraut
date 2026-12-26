@@ -37,6 +37,23 @@ test('desktop language switch preserves the page and theme persists on reload', 
   expect(await browser.evaluate(() => document.documentElement.className.includes('dark'))).toBe(theme);
 });
 
+test('changing language preserves the selected project and query', async ({ app, screen, browser }) => {
+  await app.open('/vidyaraut/en/projects/?view=case%20study#project-1');
+  await screen.getByRole('button', 'Change language').tap();
+  await screen.getByRole('button', 'Hindi').tap();
+  await expect(browser).toHaveURL('/vidyaraut/hi/projects/?view=case%20study#project-1');
+  await expect(browser.locator('#project-1')).toBeAttached();
+});
+
+test('changing language on mobile keeps the section anchor', async ({ app, screen, browser }) => {
+  await browser.setViewport({ width: 375, height: 812 });
+  await app.open('/vidyaraut/en/#education');
+  await screen.getByRole('button', 'Toggle menu').tap();
+  await screen.getByRole('button', 'MR').tap();
+  await expect(browser).toHaveURL('/vidyaraut/mr/#education');
+  await expect(browser.locator('#education')).toBeAttached();
+});
+
 test('mobile menu navigates and switches Marathi without horizontal overflow', async ({ app, screen, browser }) => {
   await browser.setViewport({ width: 375, height: 812 });
   await app.open('/vidyaraut/en/');

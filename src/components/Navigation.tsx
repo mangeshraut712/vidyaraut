@@ -57,7 +57,7 @@ export function Navigation() {
   const switchLanguage = (newLocale: string) => {
     const segments = pathname.split("/")
     segments[1] = newLocale
-    router.push(segments.join("/"))
+    router.push(segments.join("/") + window.location.search + window.location.hash)
     setIsLangMenuOpen(false)
     setIsOpen(false)
   }
