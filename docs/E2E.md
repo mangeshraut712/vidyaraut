@@ -11,6 +11,7 @@ Run `npm ci`, `npx playwright install chromium`, then `npm run build` and `npm r
 | home sections and cross-page navigation | Clicking Projects from skills page reaches home project content; all navigation sections exist | Actual app |
 | resume download and safe destinations | Actual resume downloads, HTTP asset contains Vidya, LinkedIn/email destinations checked | External services not opened |
 | desktop language and theme | Hindi retains projects route; theme survives reload | Actual app |
+| navigation dismissal (navigation-dismissal.e2e.ts) | Escape closes either menu and returns focus. Switching layouts keeps the old menu closed. | Chromium at 390px and 1360px |
 | mobile menu | Marathi switch and mobile theme work, no horizontal overflow at 375px | Chromium viewport, not hardware |
 | contact validation and draft | Required fields reject blank input; synthetic name/email/message encoded into reviewable draft | No delivery service exists; user sends draft in mail app |
 | real keyless chat | Skills answer from local in-browser guide; clear and close work | OpenRouter generation requires credentials and is excluded |
