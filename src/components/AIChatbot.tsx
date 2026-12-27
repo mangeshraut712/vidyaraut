@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Bot,
@@ -187,6 +187,9 @@ export function AIChatbot() {
   const [dictationError, setDictationError] = useState<string | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const launcherRef = useRef<HTMLButtonElement>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const requestRef = useRef<AbortController | null>(null)
   useEffect(() => () => requestRef.current?.abort(), [])
@@ -206,9 +209,16 @@ export function AIChatbot() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [hasOnlyWelcomeMessage, messages, isTyping])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // The closing panel stays mounted during its exit animation.
+    if (panelRef.current) panelRef.current.inert = !isOpen
     if (isOpen) {
       inputRef.current?.focus()
+    } else if (openerRef.current) {
+      const opener = openerRef.current
+      openerRef.current = null
+      if (opener.isConnected) opener.focus({ preventScroll: true })
+      if (document.activeElement !== opener) launcherRef.current?.focus({ preventScroll: true })
     }
   }, [isOpen])
 
@@ -413,6 +423,10 @@ export function AIChatbot() {
 
   useEffect(() => {
     const handleOpen = (event: Event) => {
+      const active = document.activeElement
+      if (!panelRef.current?.contains(active)) {
+        openerRef.current = active instanceof HTMLButtonElement ? active : launcherRef.current
+      }
       const detail = (event as CustomEvent<OpenChatDetail>).detail
       if (detail.agent && isAssistantAgentId(detail.agent)) {
         setSelectedAgent(detail.agent)
@@ -440,6 +454,11 @@ export function AIChatbot() {
     window.addEventListener("portfolio-chat:open", handleOpen as EventListener)
     return () => window.removeEventListener("portfolio-chat:open", handleOpen as EventListener)
   }, [handleSend, resetConversation])
+
+  const closeChat = () => {
+    discardDictation()
+    setIsOpen(false)
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
@@ -471,6 +490,13 @@ export function AIChatbot() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            ref={panelRef}
+            onKeyDown={event => {
+              if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
+              event.preventDefault()
+              event.stopPropagation()
+              closeChat()
+            }}
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -507,10 +533,7 @@ export function AIChatbot() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-background hover:bg-background/20"
-                      onClick={() => {
-                        discardDictation()
-                        setIsOpen(false)
-                      }}
+                      onClick={closeChat}
                       aria-label="Close chat"
                       title="Close chat"
                     >
@@ -755,7 +778,11 @@ export function AIChatbot() {
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          onClick={() => setIsOpen(true)}
+          ref={launcherRef}
+          onClick={event => {
+            openerRef.current = event.currentTarget
+            setIsOpen(true)
+          }}
           className="fixed bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-foreground text-background shadow-lg transition-all duration-300 hover:shadow-xl sm:bottom-6 sm:right-6 sm:h-14 sm:w-14"
           style={{ position: "fixed", zIndex: 99999, isolation: "isolate" }}
           aria-label="Toggle chat"

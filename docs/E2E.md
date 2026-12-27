@@ -2,6 +2,8 @@
 
 The pinned Tester Army runner (`e2e` 0.26.1, `@e2e-dev/web` 0.17.2) requires Node 22.22.3+ on 22.x or Node 24.8+. The keyless suite uses exact browser interactions and functional assertions; it makes no model calls. The exported Pages site runs on a free loopback port under /vidyaraut/ and is stopped by the runner. No email is sent or meeting booked.
 
+The keyboard checks in `tests/chat-focus.e2e.ts` cover Escape and Close, focus return to the launcher or invoking card, and unsent draft retention.
+
 Run `npm ci`, `npx playwright install chromium`, then `npm run build` and `npm run test:e2e`. Reports are `.e2e/report.json` and `.e2e/summary.md`; artifacts are ignored. CI runs these same journeys with one worker. Existing type checking and build remain available.
 
 | Journey in tests/portfolio.e2e.ts | Meaningful outcome | Boundary |
