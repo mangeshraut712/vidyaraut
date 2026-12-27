@@ -445,6 +445,7 @@ export function AIChatbot() {
     if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault()
+      if (e.repeat) return
       void handleSend()
     }
   }

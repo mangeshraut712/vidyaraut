@@ -172,6 +172,13 @@ test('chat uses the offline portfolio guide and clears and closes the conversati
   await expect(screen.getByText(/documented skills include Advanced Excel/, { exact: false })).toBeVisible();
   await expect(editor).toHaveValue(draft);
   await expect.poll(() => browser.evaluate(() => document.activeElement?.tagName ?? null)).toBe('TEXTAREA');
+  const prevented = await browser.evaluate(() => {
+    const repeat = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true });
+    document.activeElement?.dispatchEvent(repeat);
+    return repeat.defaultPrevented;
+  });
+  expect(prevented).toBe(true);
+  await expect(editor).toHaveValue(draft);
   await editor.press('Enter');
   await expect(editor).toHaveValue('');
   await screen.getByRole('button', 'Clear chat').tap();
