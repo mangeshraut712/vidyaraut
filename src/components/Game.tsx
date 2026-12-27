@@ -25,6 +25,20 @@ export function Game() {
   const [puzzleDraft, setPuzzleDraft] = useState("")
   const [copyState, setCopyState] = useState<"idle" | "done">("idle")
 
+  const [insertedPrefix, setInsertedPrefix] = useState("")
+
+  function choosePrompt(prompt: string) {
+    const prefix = prompt + "\n"
+    // Only replace the instruction this control inserted, never a typed first line.
+    setPuzzleDraft(prefix + puzzleDraft.slice(insertedPrefix.length))
+    setInsertedPrefix(prefix)
+  }
+
+  function editPuzzleDraft(value: string) {
+    if (!value.startsWith(insertedPrefix)) setInsertedPrefix("")
+    setPuzzleDraft(value)
+  }
+
   const samplePrompts = [
     "Give me a hint for this Marathi crossword clue:",
     "Suggest possible answers for this puzzle text:",
@@ -195,7 +209,7 @@ export function Game() {
                   <button
                     key={samplePrompt}
                     type="button"
-                    onClick={() => setPuzzleDraft(samplePrompt)}
+                    onClick={() => choosePrompt(samplePrompt)}
                     className="rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
                   >
                     {samplePrompt}
@@ -204,7 +218,7 @@ export function Game() {
               </div>
               <Textarea
                 value={puzzleDraft}
-                onChange={(event) => setPuzzleDraft(event.target.value)}
+                onChange={(event) => editPuzzleDraft(event.target.value)}
                 rows={6}
                 placeholder="Paste the crossword clue, puzzle text, or your guessed answer here..."
                 className="mt-4 min-h-[168px] resize-none rounded-2xl border-border bg-background px-4 py-3 text-sm leading-6"
