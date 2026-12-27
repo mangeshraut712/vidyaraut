@@ -13,3 +13,19 @@ test('scrolling to the top returns keyboard navigation to the header', async ({ 
   await browser.keyboard.press('Tab');
   expect(await browser.evaluate(() => Boolean(document.activeElement?.closest('nav')))).toBe(true);
 });
+
+test('returning to the top clears the incoming section before switching language', async ({ app, browser, screen }) => {
+  await app.open('/vidyaraut/en/?view=case%20study#education');
+  await expect.poll(() => browser.evaluate(() => window.scrollY > 300)).toBe(true);
+  const button = screen.getByRole('button', 'Scroll to top');
+  await expect(button).toBeVisible();
+  const entries = await browser.evaluate(() => window.history.length);
+  await button.press('Enter');
+  await expect(browser).toHaveURL('/vidyaraut/en/?view=case%20study');
+  await expect.poll(() => browser.evaluate(() => window.scrollY)).toBe(0);
+  expect(await browser.evaluate(() => window.history.length)).toBe(entries);
+  await screen.getByRole('button', 'Change language').tap();
+  await screen.getByRole('button', 'Hindi').tap();
+  await expect(browser).toHaveURL('/vidyaraut/hi/?view=case%20study');
+  await expect.poll(() => browser.evaluate(() => window.scrollY)).toBe(0);
+});

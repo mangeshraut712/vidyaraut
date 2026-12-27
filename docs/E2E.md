@@ -20,7 +20,7 @@ Run `npm ci`, `npx playwright install chromium`, then `npm run build` and `npm r
 | visual control matrix | Chat remains reachable at 1440 and 375 in light/dark with overflow checks | External game iframe uses synthetic HTML; visual screenshots captured separately |
 | content routes and game | Dedicated pages render, external iframe URL configured, unknown route404 | External game gameplay/network not tested |
 
-The keyboard check in `tests/scroll-top.e2e.ts` starts at the contact section. It verifies that Scroll to top returns focus to the home link and the next Tab stays in the navigation bar in Chromium.
+The keyboard check in `tests/scroll-top.e2e.ts` starts at the contact section. It verifies that Scroll to top returns focus to the home link and the next Tab stays in the navigation bar in Chromium. A second check opens a direct Education link and returns to the top before switching to Hindi. The query stays intact, the old section fragment clears, and returning to the top adds no history entry.
 
 The Pages export has no API server. Run the separate FastAPI tests with
 `python -m unittest discover -s tests` after installing requirements.txt.
