@@ -86,8 +86,16 @@ test('contact validates fields and prepares a truthful email draft without sendi
   await browser.locator('#contact').scrollIntoView();
   await browser.locator('#contact button[type="submit"]').tap();
   expect(await browser.evaluate(() => (document.querySelector('#name') as HTMLInputElement).validity.valueMissing)).toBe(true);
-  await browser.locator('#name').fill('QA Synthetic');
+  await browser.locator('#name').fill('   ');
   await browser.locator('#email').fill('qa@example.test');
+  await browser.locator('#message').fill(' \n\u3000');
+  await browser.locator('#contact button[type="submit"]').tap();
+  expect(await browser.evaluate(() => document.activeElement?.id ?? null)).toBe('name');
+  await expect(screen.getByRole('link', 'Open email draft')).toBeHidden();
+  await browser.locator('#name').fill('QA Synthetic');
+  await browser.locator('#contact button[type="submit"]').tap();
+  expect(await browser.evaluate(() => document.activeElement?.id ?? null)).toBe('message');
+  await expect(screen.getByRole('link', 'Open email draft')).toBeHidden();
   await browser.locator('#message').fill('Synthetic local draft only');
   await browser.locator('#contact button[type="submit"]').tap();
   await expect(browser.locator('#contact [role=status]')).toContainText('review and send');

@@ -12,9 +12,23 @@ export function ContactDraft() {
   return (
     <form
       className="mt-6 grid gap-5 rounded-2xl border p-6 sm:grid-cols-2"
-      onChange={() => setDraftUrl("")}
+      onChange={event => {
+        setDraftUrl("")
+        const field = event.target
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+          field.setCustomValidity("")
+        }
+      }}
       onSubmit={event => {
         event.preventDefault()
+        for (const key of ["name", "message"]) {
+          const input = event.currentTarget.elements.namedItem(key)
+          if ((input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) && !input.value.trim()) {
+            input.setCustomValidity(t("blank"))
+            input.reportValidity()
+            return
+          }
+        }
         const data = new FormData(event.currentTarget)
         const subject = `Portfolio enquiry from ${data.get("name")}`
         const body = `Name: ${data.get("name")}\nReply to: ${data.get("email")}\n\n${data.get("message")}`
