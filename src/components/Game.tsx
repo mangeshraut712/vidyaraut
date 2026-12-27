@@ -17,6 +17,9 @@ const fadeInUp = {
   transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
 }
 
+const inlineAction =
+  "h-auto min-h-9 max-w-full flex-wrap whitespace-normal rounded-full [overflow-wrap:anywhere] max-sm:p-[8px]"
+
 export function Game() {
   const t = useTranslations("game")
   const [isGameLoaded, setIsGameLoaded] = useState(false)
@@ -95,7 +98,7 @@ export function Game() {
           className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr] xl:items-start"
         >
           <Card className="surface-premium overflow-hidden rounded-4xl">
-            <CardContent className="p-6 sm:p-8">
+            <CardContent className="p-6 max-sm:px-[18px] sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-5">
                 <div className="max-w-2xl">
                   <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
@@ -105,7 +108,7 @@ export function Game() {
                     Play the Marathi crossword right here
                   </h3>
                 </div>
-                <Button ref={loadButton} type="button" className="rounded-full" onClick={loadGame}>
+                <Button ref={loadButton} type="button" className={inlineAction} onClick={loadGame}>
                   {isGameLoaded ? "Reload Crossword Inline" : "Load Crossword Inline"}
                 </Button>
               </div>
@@ -121,7 +124,7 @@ export function Game() {
                     {/* Keep the loaded aspect ratio, but let recovery controls increase the row height. */}
                     <div aria-hidden="true" className="col-start-1 row-start-1 pt-[62%]" />
                     {gameState !== "ready" && (
-                      <div className="relative col-start-1 row-start-1 z-10 flex min-w-0 flex-col items-center justify-center gap-4 bg-background px-3 py-6 text-center sm:px-6">
+                      <div className="relative col-start-1 row-start-1 z-10 flex min-w-0 flex-col items-center justify-center gap-4 bg-background px-[12px] py-6 text-center [overflow-wrap:anywhere] sm:px-6">
                         <Spinner className="h-7 w-7 text-primary" />
                         <div>
                           <h3 className="text-xl font-semibold text-foreground">
@@ -134,12 +137,12 @@ export function Game() {
                           </p>
                         </div>
                         {gameState === "slow" && (
-                          <div className="flex flex-wrap justify-center gap-3">
-                            <Button type="button" variant="outline" className="rounded-full" onClick={loadGame}>
+                          <div className="flex w-full min-w-0 flex-wrap justify-center gap-3">
+                            <Button type="button" variant="outline" className={inlineAction} onClick={loadGame}>
                               <RotateCcw className="mr-2 h-4 w-4" />
                               Retry inline load
                             </Button>
-                            <Button asChild variant="outline" className="rounded-full">
+                            <Button asChild variant="outline" className={inlineAction}>
                               <a
                                 href="https://marathigames.in/Crossword/crossword.html"
                                 target="_blank"
