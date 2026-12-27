@@ -142,7 +142,7 @@ export function Navigation() {
           : "border-transparent bg-transparent"
       )}
     >
-      <div className="container mx-auto px-2 @min-[20rem]:px-6 md:px-8">
+      <div className="container mx-auto px-2 @min-[20rem]:px-6 md:px-8 @min-[73.75rem]:min-w-[64rem]">
         <div className="flex h-16 md:h-20 items-center justify-between">
           <Link
             id="portfolio-home-link"

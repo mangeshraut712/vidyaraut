@@ -40,3 +40,16 @@ test('text resizing moves focus between open navigation triggers', async ({ app,
   await browser.evaluate(() => { document.documentElement.style.fontSize = '16px'; return true; });
   await expect.poll(() => browser.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null)).toBe('Change language');
 });
+
+test('wide desktop navigation leaves room for enlarged text beside the logo', async ({ app, browser, screen }) => {
+  await browser.setViewport({ width: 2560, height: 800 });
+  await app.open('/vidyaraut/en/');
+  await expect(screen.getByRole('button', 'Toggle chat')).toBeVisible();
+  await browser.evaluate(() => { document.documentElement.style.fontSize = '32px'; return true; });
+  await expect.poll(() => browser.evaluate(() => {
+    const home = document.querySelector('#portfolio-home-link')!;
+    const logo = home.querySelector('img')!.getBoundingClientRect();
+    const first = home.nextElementSibling!.querySelector('a')!.getBoundingClientRect();
+    return logo.width > 0 && first.width > 0 && logo.right <= first.left;
+  })).toBe(true);
+});
