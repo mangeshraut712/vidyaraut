@@ -13,7 +13,8 @@ type Project = ReturnType<typeof useFeaturedProjects>[number]
 export function useProjectDestination(page: "catalogue" | "home") {
   useEffect(() => {
     const id = window.location.hash.slice(1)
-    if (page === "catalogue" ? !/^project-\d+$/.test(id) : id !== "contact") return
+    const isDestination = page === "catalogue" ? /^project-\d+$/.test(id) : id === "contact"
+    if (!isDestination) return
     if (document.activeElement === document.body) {
       document.getElementById(id)?.focus({ preventScroll: true })
     }
