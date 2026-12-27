@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import { AlertCircle, Bot, Copy, ExternalLink, Puzzle, RotateCcw } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -20,6 +20,7 @@ const fadeInUp = {
 export function Game() {
   const t = useTranslations("game")
   const [isGameLoaded, setIsGameLoaded] = useState(false)
+  const loadButton = useRef<HTMLButtonElement>(null)
   const [iframeKey, setIframeKey] = useState(0)
   const [gameState, setGameState] = useState<"idle" | "loading" | "ready" | "slow">("idle")
   const [puzzleDraft, setPuzzleDraft] = useState("")
@@ -44,6 +45,7 @@ export function Game() {
   }, [gameState])
 
   const loadGame = () => {
+    if (gameState === "slow") loadButton.current?.focus()
     setIsGameLoaded(true)
     setGameState("loading")
     setIframeKey((current) => current + 1)
@@ -103,7 +105,7 @@ export function Game() {
                     Play the Marathi crossword right here
                   </h3>
                 </div>
-                <Button type="button" className="rounded-full" onClick={loadGame}>
+                <Button ref={loadButton} type="button" className="rounded-full" onClick={loadGame}>
                   {isGameLoaded ? "Reload Crossword Inline" : "Load Crossword Inline"}
                 </Button>
               </div>
@@ -115,9 +117,11 @@ export function Game() {
 
               <div className="mt-8 overflow-hidden rounded-[1.5rem] border border-border/70 bg-background">
                 {isGameLoaded ? (
-                  <div className="relative w-full" style={{ paddingBottom: "62%" }}>
+                  <div className="relative grid w-full">
+                    {/* Keep the loaded aspect ratio, but let recovery controls increase the row height. */}
+                    <div aria-hidden="true" className="col-start-1 row-start-1 pt-[62%]" />
                     {gameState !== "ready" && (
-                      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-background/95 px-6 text-center">
+                      <div className="relative col-start-1 row-start-1 z-10 flex min-w-0 flex-col items-center justify-center gap-4 bg-background px-3 py-6 text-center sm:px-6">
                         <Spinner className="h-7 w-7 text-primary" />
                         <div>
                           <h3 className="text-xl font-semibold text-foreground">
