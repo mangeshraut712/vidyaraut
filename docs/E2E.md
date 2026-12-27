@@ -31,3 +31,6 @@ Third-party gameplay and live model behavior are outside this suite.
 The chat dictation journey uses simulated recognition events without microphone access.
 Clear, switching agents, closing chat and sending discard pending speech. An explicit
 Stop still accepts the final words.
+
+The offline skills suggestion sends its own question and returns focus to the editor.
+The test checks that the multiline draft stays intact until Enter submits it.

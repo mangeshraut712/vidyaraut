@@ -330,7 +330,7 @@ export function AIChatbot() {
         ? [createAssistantMessage(agent), userMessage]
         : [...prev, userMessage]
     )
-    setInput("")
+    if (messageText === undefined) setInput("")
     setIsTyping(true)
 
     try {
@@ -672,7 +672,10 @@ export function AIChatbot() {
                         {getWelcomeQuickActions(selectedAgent).map((action) => (
                           <button
                             key={action}
-                            onClick={() => void handleSend(action)}
+                            onClick={() => {
+                              inputRef.current?.focus()
+                              void handleSend(action)
+                            }}
                             className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs text-primary transition-all duration-200 hover:scale-105 hover:bg-primary/20"
                           >
                             {action}
