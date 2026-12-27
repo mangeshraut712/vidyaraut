@@ -24,6 +24,7 @@ test('returning to the top clears the incoming section before switching language
   await expect(browser).toHaveURL('/vidyaraut/en/?view=case%20study');
   await expect.poll(() => browser.evaluate(() => window.scrollY)).toBe(0);
   expect(await browser.evaluate(() => window.history.length)).toBe(entries);
+  expect(await browser.evaluate(() => document.querySelector(':target')?.id ?? null)).toBe(null);
   await screen.getByRole('button', 'Change language').tap();
   await screen.getByRole('button', 'Hindi').tap();
   await expect(browser).toHaveURL('/vidyaraut/hi/?view=case%20study');

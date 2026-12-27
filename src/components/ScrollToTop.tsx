@@ -44,7 +44,10 @@ export function ScrollToTop() {
         // The locale switcher carries the current fragment to the next page.
         if (window.location.hash) {
             const { pathname, search } = window.location
-            window.history.replaceState(window.history.state, "", pathname + search)
+            const state = window.history.state
+            // Navigate to the empty fragment to release :target, then remove the trailing #.
+            window.location.replace("#")
+            window.history.replaceState(state, "", pathname + search)
         }
         window.scrollTo({
             top: 0,
