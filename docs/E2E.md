@@ -16,7 +16,7 @@ Run `npm ci`, `npx playwright install chromium`, then `npm run build` and `npm r
 | contact validation and draft | Required fields reject blank input; synthetic name/email/message encoded into reviewable draft | No delivery service exists; user sends draft in mail app |
 | real keyless chat | Skills answer from local in-browser guide; clear and close work | OpenRouter generation requires credentials and is excluded |
 | offline chat | Blank input disabled and contact answer available | No remote provider |
-| search | Empty result recovery and focus transfer to matching project | Actual local data |
+| search | Empty result recovery, focus transfer to matching project, and Ctrl+K staying out of open project details (tests/search-modal.e2e.ts) | Actual local data |
 | visual control matrix | Chat remains reachable at 1440 and 375 in light/dark with overflow checks | External game iframe uses synthetic HTML; visual screenshots captured separately |
 | content routes and game | Dedicated pages render, external iframe URL configured, unknown route404 | External game gameplay/network not tested |
 

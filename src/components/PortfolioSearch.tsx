@@ -28,6 +28,8 @@ export function PortfolioSearch({ entries }: { entries: SearchEntry[] }) {
       if (composing.current || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
+        // A second modal would leave the selected result behind the first one.
+        if (!dialog.current?.open && document.querySelector("dialog:modal")) return
         open()
       }
     }
