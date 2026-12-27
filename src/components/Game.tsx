@@ -49,7 +49,7 @@ export function Game() {
     setIframeKey((current) => current + 1)
   }
 
-  const openPuzzleHelper = (sendImmediately = false) => {
+  const openPuzzleHelper = (opener: HTMLButtonElement, sendImmediately = false) => {
     const message = puzzleDraft.trim()
       ? `Help me solve this Marathi crossword clue or puzzle text:\n\n${puzzleDraft.trim()}`
       : "Help me solve a Marathi crossword clue. Start with a hint."
@@ -57,6 +57,7 @@ export function Game() {
     window.dispatchEvent(
       new CustomEvent("portfolio-chat:open", {
         detail: {
+          opener,
           agent: "puzzle",
           draft: sendImmediately ? undefined : message,
           message: sendImmediately ? message : undefined,
@@ -213,7 +214,7 @@ export function Game() {
                 <Button
                   type="button"
                   className="rounded-full"
-                  onClick={() => openPuzzleHelper(true)}
+                  onClick={event => openPuzzleHelper(event.currentTarget, true)}
                 >
                   <Bot className="mr-2 h-4 w-4" />
                   Ask Puzzle Helper

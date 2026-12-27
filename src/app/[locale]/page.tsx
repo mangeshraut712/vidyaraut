@@ -159,10 +159,11 @@ export default function PortfolioPage() {
     })),
   ]
 
-  const openAgentConversation = (agent: (typeof assistantAgents)[number]) => {
+  const openAgentConversation = (opener: HTMLButtonElement, agent: (typeof assistantAgents)[number]) => {
     window.dispatchEvent(
       new CustomEvent("portfolio-chat:open", {
         detail: {
+          opener,
           agent: agent.id,
           draft: agent.starterPrompt,
         },
@@ -386,7 +387,7 @@ export default function PortfolioPage() {
                     <Button
                       variant="outline"
                       className="mt-10 rounded-none w-full border-border/70 hover:bg-secondary/50 hover:border-foreground/30 transition-all font-medium uppercase tracking-widest text-[11px] h-12"
-                      onClick={() => openAgentConversation(agent)}
+                      onClick={event => openAgentConversation(event.currentTarget, agent)}
                     >
                       Launch {agent.shortName}
                       <ArrowRight className="ml-3 h-3 w-3" />

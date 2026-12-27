@@ -33,6 +33,7 @@ interface Message {
 }
 
 type OpenChatDetail = {
+  opener?: HTMLButtonElement
   agent?: AssistantAgentId
   message?: string
   draft?: string
@@ -423,11 +424,11 @@ export function AIChatbot() {
 
   useEffect(() => {
     const handleOpen = (event: Event) => {
-      const active = document.activeElement
-      if (!panelRef.current?.contains(active)) {
-        openerRef.current = active instanceof HTMLButtonElement ? active : launcherRef.current
-      }
       const detail = (event as CustomEvent<OpenChatDetail>).detail
+      const opener = detail.opener ?? document.activeElement
+      if (!panelRef.current?.contains(opener)) {
+        openerRef.current = opener instanceof HTMLButtonElement ? opener : launcherRef.current
+      }
       if (detail.agent && isAssistantAgentId(detail.agent)) {
         setSelectedAgent(detail.agent)
         resetConversation(detail.agent)
@@ -491,6 +492,7 @@ export function AIChatbot() {
         {isOpen && (
           <motion.div
             ref={panelRef}
+            tabIndex={-1}
             onKeyDown={event => {
               if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
               event.preventDefault()

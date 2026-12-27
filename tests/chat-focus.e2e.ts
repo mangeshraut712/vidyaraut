@@ -25,3 +25,13 @@ test('closing an assistant returns to the invoking portfolio card', async ({ app
   await browser.keyboard.press('Escape');
   await expect(browser.locator('button:focus:has-text("Launch Guide")')).toBeVisible();
 });
+
+test('Escape after clicking the chat heading returns to the clicked assistant', async ({ app, browser }) => {
+  await app.open('/vidyaraut/en/');
+  await expect(browser.locator('[aria-label="Toggle chat"]')).toBeVisible();
+  await browser.locator('#agents button').first().click();
+  await expect(browser.locator('form textarea:focus')).toBeVisible();
+  await browser.locator('h3:has-text("AI Agent Desk")').click();
+  await browser.keyboard.press('Escape');
+  await expect(browser.locator('#agents button:focus:has-text("Launch Guide")')).toBeVisible();
+});
