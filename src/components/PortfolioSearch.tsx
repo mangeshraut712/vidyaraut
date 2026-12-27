@@ -52,7 +52,12 @@ export function PortfolioSearch({ entries }: { entries: SearchEntry[] }) {
 
   return (
     <>
-      <button type="button" onClick={open} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
+      <button type="button" onClick={event => {
+        // WebKit can activate a button without focusing it. Give the native
+        // dialog a return target without changing the Ctrl/Cmd+K shortcut.
+        event.currentTarget.focus({ preventScroll: true })
+        open()
+      }} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
         className="flex min-h-12 w-full max-w-md items-center gap-3 rounded-lg border border-slate-300 bg-background px-4 text-left text-sm shadow-xs transition hover:border-blue-600 dark:border-slate-700">
         <Search size={17} className="shrink-0 text-primary" />
         <span>{t("label")}</span>

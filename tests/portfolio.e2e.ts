@@ -270,6 +270,26 @@ for (const [index, project] of featuredCases.entries()) {
   });
 }
 
+test('search returns focus to a trigger activated without native button focus', async ({ app, screen, browser }) => {
+  await app.open('/vidyaraut/en/');
+  await expect(screen.getByRole('button', 'Search the portfolio')).toBeVisible();
+  const opened = await browser.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>('button[aria-keyshortcuts~="Control+K"]');
+    if (!button) throw new Error('Expected the search trigger');
+    button.blur();
+    button.click();
+    return !!document.querySelector('dialog[open] input[type=search]');
+  });
+  expect(opened).toBe(true);
+  const search = screen.getByRole('searchbox');
+  await expect(search).toBeVisible();
+  await search.press('Escape');
+  await expect(search).toBeHidden();
+  await expect.poll(() => browser.evaluate(() =>
+    document.activeElement?.matches('button[aria-keyshortcuts~="Control+K"]') ?? false
+  )).toBe(true);
+});
+
 test('portfolio search leaves candidate selection keys to the input method', async ({ app, screen, browser }) => {
   await app.open('/vidyaraut/en/');
   await screen.getByRole('button', 'Search the portfolio').click();
