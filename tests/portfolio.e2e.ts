@@ -96,6 +96,11 @@ test('contact validates fields and prepares a truthful email draft without sendi
   await browser.locator('#contact button[type="submit"]').tap();
   expect(await browser.evaluate(() => document.activeElement?.id ?? null)).toBe('message');
   await expect(screen.getByRole('link', 'Open email draft')).toBeHidden();
+  // Editing an earlier field must take priority over a previous message error.
+  await browser.locator('#name').fill('  ');
+  await browser.locator('#contact button[type="submit"]').tap();
+  expect(await browser.evaluate(() => document.activeElement?.id ?? null)).toBe('name');
+  await browser.locator('#name').fill('QA Synthetic');
   await browser.locator('#message').fill('\u200b\u200e');
   await browser.locator('#contact button[type="submit"]').tap();
   expect(await browser.evaluate(() => document.activeElement?.id ?? null)).toBe('message');
