@@ -23,7 +23,9 @@ export function ContactDraft() {
         event.preventDefault()
         for (const key of ["name", "message"]) {
           const input = event.currentTarget.elements.namedItem(key)
-          if ((input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) && !input.value.trim()) {
+          if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) continue
+          // Keep joiners in real names and emoji intact when building the draft.
+          if (!/[^\s\p{Default_Ignorable_Code_Point}]/u.test(input.value)) {
             input.setCustomValidity(t("blank"))
             input.reportValidity()
             return
