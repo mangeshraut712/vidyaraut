@@ -90,20 +90,27 @@ export function Navigation() {
   useEffect(() => {
     if (!menu) return
 
-    const desktop = window.matchMedia("(min-width: 1180px)")
+    const toggle = menu === "mobile" ? mobileToggle.current : languageToggle.current
     const dismiss = () => {
       const panel = menu === "mobile" ? mobilePanel : languagePanel
-      if (panel.current?.contains(document.activeElement)) {
-        const trigger = desktop.matches ? languageToggle : mobileToggle
+      // Browsers may already have blurred the hidden control by the time resize runs.
+      const active = document.activeElement
+      const lostFocus = toggle && !toggle.offsetWidth && (active === toggle || active === document.body)
+      if (lostFocus || panel.current?.contains(active)) {
+        const trigger = languageToggle.current?.offsetWidth ? languageToggle : mobileToggle
         trigger.current?.focus({ preventScroll: true })
       }
       setMenu(null)
     }
     window.addEventListener("popstate", dismiss)
-    desktop.addEventListener("change", dismiss)
+    // Container queries can switch layouts on text resize without a viewport change.
+    const observer = new ResizeObserver(() => {
+      if (toggle && !toggle.offsetWidth) dismiss()
+    })
+    if (toggle) observer.observe(toggle)
     return () => {
       window.removeEventListener("popstate", dismiss)
-      desktop.removeEventListener("change", dismiss)
+      observer.disconnect()
     }
   }, [menu])
 
@@ -128,30 +135,32 @@ export function Navigation() {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       className={cn(
-        "fixed left-0 right-0 top-0 z-50 transition-all duration-300 border-b",
+        "@container fixed left-0 right-0 top-0 transition-colors duration-300 border-b",
+        isOpen ? "z-[100000]" : "z-50",
         scrolled || !isHomePage
           ? "border-border bg-background shadow-xs"
           : "border-transparent bg-transparent"
       )}
     >
-      <div className="container mx-auto px-6 md:px-8">
+      <div className="container mx-auto px-2 @min-[20rem]:px-6 md:px-8">
         <div className="flex h-16 md:h-20 items-center justify-between">
           <Link
             id="portfolio-home-link"
+            aria-label="Vidya Raut"
             href={isHomePage ? "#home" : `/${currentLocale}`}
             onClick={isHomePage ? (e) => handleScrollTo(e, "#home") : undefined}
-            className="group flex items-center gap-4"
+            className="group flex min-w-0 items-center gap-4"
           >
-            <div className="relative h-10 w-10 overflow-hidden border border-foreground/10 bg-background">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden border border-foreground/10 bg-background">
               <Image
                 src={withBasePath("/logo.png")}
-                alt="VR"
+                alt=""
                 width={40}
                 height={40}
                 className="object-cover transition-transform group-hover:scale-110"
               />
             </div>
-            <div className="block min-w-0 max-w-60 md:max-w-76 lg:max-w-[24rem]">
+            <div className="hidden @min-[20rem]:block min-w-0 max-w-60 md:max-w-76 lg:max-w-[24rem]">
               <p className="truncate text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
                 Vidya Raut
               </p>
@@ -161,7 +170,7 @@ export function Navigation() {
             </div>
           </Link>
 
-          <div className="hidden items-center gap-1 min-[1180px]:flex">
+          <div className="hidden items-center gap-1 @min-[73.75rem]:flex">
             {navigation.map((item) => (
               <a
                 key={item.name}
@@ -228,7 +237,7 @@ export function Navigation() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 min-[1180px]:hidden">
+          <div className="flex shrink-0 items-center gap-2 @min-[73.75rem]:hidden">
             <Button
               variant="ghost"
               size="icon"
@@ -263,9 +272,9 @@ export function Navigation() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="mt-3 overflow-hidden rounded-[1.75rem] border border-border bg-background shadow-2xl min-[1180px]:hidden"
+            className="mt-3 overflow-hidden rounded-[1.75rem] border border-border bg-background shadow-2xl @min-[73.75rem]:hidden"
           >
-            <div className="container mx-auto max-h-[calc(100vh-4rem)] space-y-2 overflow-y-auto px-4 py-4">
+            <div className="container mx-auto max-h-[calc(100dvh-6rem)] space-y-2 overflow-y-auto px-1 @min-[20rem]:px-4 py-4">
               {navigation.map((item) => {
                 const Icon = item.icon
                 return (
@@ -276,7 +285,7 @@ export function Navigation() {
                     className="flex items-center gap-3 rounded-2xl px-4 py-3 transition-colors hover:bg-primary/5 hover:text-primary"
                   >
                     <Icon className="h-5 w-5" />
-                    <span className="font-medium">{item.name}</span>
+                    <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{item.name}</span>
                   </a>
                 )
               })}
@@ -285,7 +294,7 @@ export function Navigation() {
                 <div className="px-4 py-2 text-sm font-semibold text-muted-foreground">
                   Language
                 </div>
-                <div className="grid grid-cols-3 gap-2 px-4">
+                <div className="grid grid-cols-3 gap-2 @min-[20rem]:px-4">
                   {["en", "hi", "mr"].map((lang) => (
                     <button
                       key={lang}
