@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { ProjectDetails } from "@/components/Projects"
+import { ProjectDetails, useProjectDestination } from "@/components/Projects"
 import { useFeaturedProjects } from "@/lib/projects"
 import { BookOpen } from "lucide-react"
 import { useLocale } from "next-intl"
@@ -20,6 +20,7 @@ const fadeInUp = {
 }
 
 export default function ProjectsPage() {
+  useProjectDestination("catalogue")
   const locale = useLocale()
 
   const featuredProjects = useFeaturedProjects()
@@ -46,6 +47,7 @@ export default function ProjectsPage() {
             return (
               <motion.div
                 id={project.id}
+                tabIndex={-1}
                 key={project.id}
                 className="scroll-mt-28"
                 {...fadeInUp}

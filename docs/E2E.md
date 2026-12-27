@@ -9,6 +9,7 @@ Run `npm ci`, `npx playwright install chromium`, then `npm run build` and `npm r
 | entry locale redirect and catalogue | Root redirects to English and the project link opens the catalogue | Actual static export and link |
 | each featured project details (3 tests) | Selected canonical title, description and tags appear in its own dialog; keyboard/click dismissal restores focus | Shared catalogue records and stable ids; catalogue identity parity |
 | home sections and cross-page navigation | Clicking Projects from skills page reaches home project content; all navigation sections exist | Actual app |
+| project dialog keyboard navigation (project-focus.e2e.ts) | Enter opens the selected catalogue card and then Contact. The next Tab stays inside each destination. | Static export, third featured project |
 | resume download and safe destinations | Actual resume downloads, HTTP asset contains Vidya, LinkedIn/email destinations checked | External services not opened |
 | desktop language and theme | Hindi retains projects route; theme survives reload | Actual app |
 | navigation dismissal (navigation-dismissal.e2e.ts) | Escape closes either menu and returns focus. Switching layouts keeps the old menu closed. | Chromium at 390px and 1360px |

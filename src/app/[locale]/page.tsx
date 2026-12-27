@@ -1,6 +1,6 @@
 "use client"
 
-import { ProjectDetails } from "@/components/Projects"
+import { ProjectDetails, useProjectDestination } from "@/components/Projects"
 import { useFeaturedProjects } from "@/lib/projects"
 import { ContactDraft } from "@/components/ContactDraft"
 import Image from "next/image"
@@ -49,6 +49,7 @@ const fadeInUp = {
 }
 
 export default function PortfolioPage() {
+  useProjectDestination("home")
   const t = useTranslations()
   const locale = useLocale()
   const homepageAgents = dedupeBy(assistantAgents, (agent) => agent.id).sort(
@@ -483,7 +484,7 @@ export default function PortfolioPage() {
           </div>
         </section>
 
-        <section id="contact" className="relative scroll-mt-24 border-t border-border/40 bg-background py-16 sm:py-24 text-foreground">
+        <section id="contact" tabIndex={-1} className="relative scroll-mt-24 border-t border-border/40 bg-background py-16 sm:py-24 text-foreground">
           <div className="container relative mx-auto px-6 md:px-8 text-center max-w-4xl">
             <motion.div {...fadeInUp}>
               <SectionIntro

@@ -1,12 +1,24 @@
 "use client"
 
-import { useId, useRef } from "react"
+import { useEffect, useId, useRef } from "react"
 import Link from "next/link"
 import { X } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import type { useFeaturedProjects } from "@/lib/projects"
 
 type Project = ReturnType<typeof useFeaturedProjects>[number]
+
+// The dialog disappears on navigation. Fragment scrolling alone leaves the
+// next keyboard action at the start of the document in WebKit.
+export function useProjectDestination(page: "catalogue" | "home") {
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (page === "catalogue" ? !/^project-\d+$/.test(id) : id !== "contact") return
+    if (document.activeElement === document.body) {
+      document.getElementById(id)?.focus({ preventScroll: true })
+    }
+  }, [page])
+}
 
 export function ProjectDetails({ project, catalogue = false }: { project: Project; catalogue?: boolean }) {
   const t = useTranslations()
