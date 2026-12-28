@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import { AlertCircle, Bot, Copy, ExternalLink, Puzzle, RotateCcw } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -27,10 +27,17 @@ export function Game() {
 
   const [insertedPrefix, setInsertedPrefix] = useState("")
 
+  // A visitor can enter a clue in the static page before React starts.
+  const captureInitialDraft = useCallback((field: HTMLTextAreaElement | null) => {
+    if (field?.value) setPuzzleDraft(field.value)
+  }, [])
+
   function choosePrompt(prompt: string) {
     const prefix = prompt + "\n"
     // Only replace the instruction this control inserted, never a typed first line.
-    setPuzzleDraft(prefix + puzzleDraft.slice(insertedPrefix.length))
+    setPuzzleDraft(current => prefix + (
+      current.startsWith(insertedPrefix) ? current.slice(insertedPrefix.length) : current
+    ))
     setInsertedPrefix(prefix)
   }
 
@@ -217,6 +224,7 @@ export function Game() {
                 ))}
               </div>
               <Textarea
+                ref={captureInitialDraft}
                 value={puzzleDraft}
                 onChange={(event) => editPuzzleDraft(event.target.value)}
                 rows={6}
