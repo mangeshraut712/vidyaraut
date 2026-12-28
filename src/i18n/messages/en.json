@@ -210,6 +210,7 @@
       "emailPlaceholder": "you@company.com",
       "message": "Your Message",
       "messagePlaceholder": "Tell me about your opportunity or question...",
+      "blank": "Enter text, not just spaces or blank lines.",
       "prepare": "Prepare email draft",
       "ready": "Your email draft is ready. Open your email app to review and send it.",
       "open": "Open email draft",
