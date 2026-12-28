@@ -1,38 +1,19 @@
-"use client"
-
-import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 type PageBackButtonProps = {
-  fallbackHref: string
-  label?: string
+  href: string
+  label: string
 }
 
-export function PageBackButton({
-  fallbackHref,
-  label = "Back to portfolio",
-}: PageBackButtonProps) {
-  const router = useRouter()
-
-  const handleClick = () => {
-    if (window.history.length > 1) {
-      router.back()
-      return
-    }
-
-    router.push(fallbackHref)
-  }
-
+export function PageBackButton({ href, label }: PageBackButtonProps) {
   return (
-    <Button
-      type="button"
-      variant="outline"
-      onClick={handleClick}
-      className="rounded-full px-5"
-    >
-      <ArrowLeft className="mr-2 h-4 w-4" />
-      {label}
+    <Button asChild variant="outline" className="rounded-full px-5">
+      <Link href={href}>
+        <ArrowLeft aria-hidden="true" className="mr-2 h-4 w-4" />
+        {label}
+      </Link>
     </Button>
   )
 }

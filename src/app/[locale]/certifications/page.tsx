@@ -23,7 +23,7 @@ export default function CertificationsPage() {
     <div className="min-h-screen bg-background pt-24">
       <div className="container mx-auto max-w-7xl px-6 pb-16 md:px-8 sm:pb-20">
         <motion.div {...fadeInUp}>
-          <PageBackButton fallbackHref={`/${locale}`} label="Back to portfolio home" />
+          <PageBackButton href={`/${locale}/`} label="Back to portfolio home" />
           <div className="mt-8">
             <SectionIntro
               heading="h1"
