@@ -179,11 +179,25 @@ test('leaving a chat discards late dictation but Stop keeps its final words', as
   await expect(input).toHaveValue('next draft');
 });
 
-test('chat uses the offline portfolio guide and clears and closes the conversation', async ({ app, screen }) => {
+test('chat uses the offline portfolio guide and clears and closes the conversation', async ({ app, screen, browser }) => {
   await app.open('/vidyaraut/en/');
   await screen.getByRole('button', 'Toggle chat').tap();
-  await screen.getByRole('button', 'What are her strongest technical skills?').tap();
+  const editor = browser.locator('textarea[placeholder*="experience"]');
+  const draft = '  My unfinished question\nदुसरा प्रश्न?  ';
+  await editor.fill(draft);
+  await screen.getByRole('button', 'What are her strongest technical skills?').press('Enter');
   await expect(screen.getByText(/documented skills include Advanced Excel/, { exact: false })).toBeVisible();
+  await expect(editor).toHaveValue(draft);
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.tagName ?? null)).toBe('TEXTAREA');
+  const prevented = await browser.evaluate(() => {
+    const repeat = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true });
+    document.activeElement?.dispatchEvent(repeat);
+    return repeat.defaultPrevented;
+  });
+  expect(prevented).toBe(true);
+  await expect(editor).toHaveValue(draft);
+  await editor.press('Enter');
+  await expect(editor).toHaveValue('');
   await screen.getByRole('button', 'Clear chat').tap();
   await expect(screen.getByRole('button', 'What are her strongest technical skills?')).toBeVisible();
   await screen.getByRole('button', 'Close chat').tap();
