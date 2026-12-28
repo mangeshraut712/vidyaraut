@@ -11,7 +11,7 @@ export function ScrollToTop() {
 
     // Throttled scroll handler for 90 FPS performance
     const handleScroll = useCallback(() => {
-        if (rafRef.current) return
+        if (rafRef.current !== null) return
 
         rafRef.current = requestAnimationFrame(() => {
             // Show button after scrolling 300px
@@ -20,7 +20,7 @@ export function ScrollToTop() {
 
             // Calculate scroll progress
             const scrollHeight = document.documentElement.scrollHeight - window.innerHeight
-            const progress = (window.scrollY / scrollHeight) * 100
+            const progress = scrollHeight > 0 ? (window.scrollY / scrollHeight) * 100 : 0
             setScrollProgress(Math.min(progress, 100))
 
             rafRef.current = null
@@ -28,16 +28,27 @@ export function ScrollToTop() {
     }, [])
 
     useEffect(() => {
+        // A direct section link can scroll before hydration installs the listener.
+        handleScroll()
         window.addEventListener("scroll", handleScroll, { passive: true })
         return () => {
             window.removeEventListener("scroll", handleScroll)
-            if (rafRef.current) cancelAnimationFrame(rafRef.current)
+            if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+            rafRef.current = null
         }
     }, [handleScroll])
 
     const scrollToTop = () => {
         // The trigger unmounts near the top, so move focus before scrolling.
         document.getElementById("portfolio-home-link")?.focus({ preventScroll: true })
+        // The locale switcher carries the current fragment to the next page.
+        if (window.location.hash) {
+            const { pathname, search } = window.location
+            const state = window.history.state
+            // Navigate to the empty fragment to release :target, then remove the trailing #.
+            window.location.replace("#")
+            window.history.replaceState(state, "", pathname + search)
+        }
         window.scrollTo({
             top: 0,
             behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
