@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import { AlertCircle, Bot, Copy, ExternalLink, Puzzle, RotateCcw } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -29,6 +29,27 @@ export function Game() {
   const [puzzleDraft, setPuzzleDraft] = useState("")
   const [copyState, setCopyState] = useState<"idle" | "done">("idle")
 
+  const [insertedPrefix, setInsertedPrefix] = useState("")
+
+  // A visitor can enter a clue in the static page before React starts.
+  const captureInitialDraft = useCallback((field: HTMLTextAreaElement | null) => {
+    if (field?.value) setPuzzleDraft(field.value)
+  }, [])
+
+  function choosePrompt(prompt: string) {
+    const prefix = prompt + "\n"
+    // Only replace the instruction this control inserted, never a typed first line.
+    setPuzzleDraft(current => prefix + (
+      current.startsWith(insertedPrefix) ? current.slice(insertedPrefix.length) : current
+    ))
+    setInsertedPrefix(prefix)
+  }
+
+  function editPuzzleDraft(value: string) {
+    if (!value.startsWith(insertedPrefix)) setInsertedPrefix("")
+    setPuzzleDraft(value)
+  }
+
   const samplePrompts = [
     "Give me a hint for this Marathi crossword clue:",
     "Suggest possible answers for this puzzle text:",
@@ -54,7 +75,7 @@ export function Game() {
     setIframeKey((current) => current + 1)
   }
 
-  const openPuzzleHelper = (sendImmediately = false) => {
+  const openPuzzleHelper = (opener: HTMLButtonElement, sendImmediately = false) => {
     const message = puzzleDraft.trim()
       ? `Help me solve this Marathi crossword clue or puzzle text:\n\n${puzzleDraft.trim()}`
       : "Help me solve a Marathi crossword clue. Start with a hint."
@@ -62,6 +83,7 @@ export function Game() {
     window.dispatchEvent(
       new CustomEvent("portfolio-chat:open", {
         detail: {
+          opener,
           agent: "puzzle",
           draft: sendImmediately ? undefined : message,
           message: sendImmediately ? message : undefined,
@@ -202,7 +224,7 @@ export function Game() {
                   <button
                     key={samplePrompt}
                     type="button"
-                    onClick={() => setPuzzleDraft(samplePrompt)}
+                    onClick={() => choosePrompt(samplePrompt)}
                     className="rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
                   >
                     {samplePrompt}
@@ -210,8 +232,9 @@ export function Game() {
                 ))}
               </div>
               <Textarea
+                ref={captureInitialDraft}
                 value={puzzleDraft}
-                onChange={(event) => setPuzzleDraft(event.target.value)}
+                onChange={(event) => editPuzzleDraft(event.target.value)}
                 rows={6}
                 placeholder="Paste the crossword clue, puzzle text, or your guessed answer here..."
                 className="mt-4 min-h-[168px] resize-none rounded-2xl border-border bg-background px-4 py-3 text-sm leading-6"
@@ -220,7 +243,7 @@ export function Game() {
                 <Button
                   type="button"
                   className="rounded-full"
-                  onClick={() => openPuzzleHelper(true)}
+                  onClick={event => openPuzzleHelper(event.currentTarget, true)}
                 >
                   <Bot className="mr-2 h-4 w-4" />
                   Ask Puzzle Helper

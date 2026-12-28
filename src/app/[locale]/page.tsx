@@ -1,6 +1,6 @@
 "use client"
 
-import { ProjectDetails } from "@/components/Projects"
+import { ProjectDetails, useProjectDestination } from "@/components/Projects"
 import { useFeaturedProjects } from "@/lib/projects"
 import { ContactDraft } from "@/components/ContactDraft"
 import Image from "next/image"
@@ -49,6 +49,7 @@ const fadeInUp = {
 }
 
 export default function PortfolioPage() {
+  useProjectDestination("home")
   const t = useTranslations()
   const locale = useLocale()
   const homepageAgents = dedupeBy(assistantAgents, (agent) => agent.id).sort(
@@ -159,10 +160,11 @@ export default function PortfolioPage() {
     })),
   ]
 
-  const openAgentConversation = (agent: (typeof assistantAgents)[number]) => {
+  const openAgentConversation = (opener: HTMLButtonElement, agent: (typeof assistantAgents)[number]) => {
     window.dispatchEvent(
       new CustomEvent("portfolio-chat:open", {
         detail: {
+          opener,
           agent: agent.id,
           draft: agent.starterPrompt,
         },
@@ -386,7 +388,7 @@ export default function PortfolioPage() {
                     <Button
                       variant="outline"
                       className="mt-10 rounded-none w-full border-border/70 hover:bg-secondary/50 hover:border-foreground/30 transition-all font-medium uppercase tracking-widest text-[11px] h-12"
-                      onClick={() => openAgentConversation(agent)}
+                      onClick={event => openAgentConversation(event.currentTarget, agent)}
                     >
                       Launch {agent.shortName}
                       <ArrowRight className="ml-3 h-3 w-3" />
@@ -483,7 +485,7 @@ export default function PortfolioPage() {
           </div>
         </section>
 
-        <section id="contact" className="relative scroll-mt-24 border-t border-border/40 bg-background py-16 sm:py-24 text-foreground">
+        <section id="contact" tabIndex={-1} className="relative scroll-mt-24 border-t border-border/40 bg-background py-16 sm:py-24 text-foreground">
           <div className="container relative mx-auto px-6 md:px-8 text-center max-w-4xl">
             <motion.div {...fadeInUp}>
               <SectionIntro

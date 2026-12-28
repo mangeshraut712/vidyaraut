@@ -86,15 +86,32 @@ test('contact validates fields and prepares a truthful email draft without sendi
   await browser.locator('#contact').scrollIntoView();
   await browser.locator('#contact button[type="submit"]').tap();
   expect(await browser.evaluate(() => (document.querySelector('#name') as HTMLInputElement).validity.valueMissing)).toBe(true);
-  await browser.locator('#name').fill('QA Synthetic');
+  await browser.locator('#name').fill('   ');
   await browser.locator('#email').fill('qa@example.test');
-  await browser.locator('#message').fill('Synthetic local draft only');
+  await browser.locator('#message').fill(' \n\u3000');
+  await browser.locator('#contact button[type="submit"]').tap();
+  expect(await browser.evaluate(() => document.activeElement?.id ?? null)).toBe('name');
+  await expect(screen.getByRole('link', 'Open email draft')).toBeHidden();
+  await browser.locator('#name').fill('QA Synthetic');
+  await browser.locator('#contact button[type="submit"]').tap();
+  expect(await browser.evaluate(() => document.activeElement?.id ?? null)).toBe('message');
+  await expect(screen.getByRole('link', 'Open email draft')).toBeHidden();
+  // Editing an earlier field must take priority over a previous message error.
+  await browser.locator('#name').fill('  ');
+  await browser.locator('#contact button[type="submit"]').tap();
+  expect(await browser.evaluate(() => document.activeElement?.id ?? null)).toBe('name');
+  await browser.locator('#name').fill('QA Synthetic');
+  await browser.locator('#message').fill('\u200b\u200e');
+  await browser.locator('#contact button[type="submit"]').tap();
+  expect(await browser.evaluate(() => document.activeElement?.id ?? null)).toBe('message');
+  await expect(screen.getByRole('link', 'Open email draft')).toBeHidden();
+  await browser.locator('#message').fill('Synthetic local draft only 👩‍💻');
   await browser.locator('#contact button[type="submit"]').tap();
   await expect(browser.locator('#contact [role=status]')).toContainText('review and send');
   const href = await screen.getByRole('link', 'Open email draft').getAttribute('href');
   expect(href).toContain('mailto:');
   expect(decodeURIComponent(href!)).toContain('qa@example.test');
-  expect(decodeURIComponent(href!)).toContain('Synthetic local draft only');
+  expect(decodeURIComponent(href!)).toContain('Synthetic local draft only 👩‍💻');
   await browser.locator('#message').fill('Revised');
   await expect(screen.getByRole('link', 'Open email draft')).toBeHidden();
 });
@@ -162,11 +179,25 @@ test('leaving a chat discards late dictation but Stop keeps its final words', as
   await expect(input).toHaveValue('next draft');
 });
 
-test('chat uses the offline portfolio guide and clears and closes the conversation', async ({ app, screen }) => {
+test('chat uses the offline portfolio guide and clears and closes the conversation', async ({ app, screen, browser }) => {
   await app.open('/vidyaraut/en/');
   await screen.getByRole('button', 'Toggle chat').tap();
-  await screen.getByRole('button', 'What are her strongest technical skills?').tap();
+  const editor = browser.locator('textarea[placeholder*="experience"]');
+  const draft = '  My unfinished question\nदुसरा प्रश्न?  ';
+  await editor.fill(draft);
+  await screen.getByRole('button', 'What are her strongest technical skills?').press('Enter');
   await expect(screen.getByText(/documented skills include Advanced Excel/, { exact: false })).toBeVisible();
+  await expect(editor).toHaveValue(draft);
+  await expect.poll(() => browser.evaluate(() => document.activeElement?.tagName ?? null)).toBe('TEXTAREA');
+  const prevented = await browser.evaluate(() => {
+    const repeat = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true });
+    document.activeElement?.dispatchEvent(repeat);
+    return repeat.defaultPrevented;
+  });
+  expect(prevented).toBe(true);
+  await expect(editor).toHaveValue(draft);
+  await editor.press('Enter');
+  await expect(editor).toHaveValue('');
   await screen.getByRole('button', 'Clear chat').tap();
   await expect(screen.getByRole('button', 'What are her strongest technical skills?')).toBeVisible();
   await screen.getByRole('button', 'Close chat').tap();
@@ -269,6 +300,26 @@ for (const [index, project] of featuredCases.entries()) {
     await expect(browser.locator(`#${project.id}`)).toContainText(project.description);
   });
 }
+
+test('search returns focus to a trigger activated without native button focus', async ({ app, screen, browser }) => {
+  await app.open('/vidyaraut/en/');
+  await expect(screen.getByRole('button', 'Search the portfolio')).toBeVisible();
+  const opened = await browser.evaluate(() => {
+    const button = document.querySelector<HTMLButtonElement>('button[aria-keyshortcuts~="Control+K"]');
+    if (!button) throw new Error('Expected the search trigger');
+    button.blur();
+    button.click();
+    return !!document.querySelector('dialog[open] input[type=search]');
+  });
+  expect(opened).toBe(true);
+  const search = screen.getByRole('searchbox');
+  await expect(search).toBeVisible();
+  await search.press('Escape');
+  await expect(search).toBeHidden();
+  await expect.poll(() => browser.evaluate(() =>
+    document.activeElement?.matches('button[aria-keyshortcuts~="Control+K"]') ?? false
+  )).toBe(true);
+});
 
 test('portfolio search leaves candidate selection keys to the input method', async ({ app, screen, browser }) => {
   await app.open('/vidyaraut/en/');

@@ -11,10 +11,26 @@ export function ContactDraft() {
   const field = "mt-2 block w-full rounded-lg border bg-background p-3"
   return (
     <form
+      noValidate
       className="mt-6 grid gap-5 rounded-2xl border p-6 sm:grid-cols-2"
-      onChange={() => setDraftUrl("")}
+      onChange={event => {
+        setDraftUrl("")
+        const field = event.target
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+          field.setCustomValidity("")
+        }
+      }}
       onSubmit={event => {
         event.preventDefault()
+        for (const key of ["name", "message"]) {
+          const input = event.currentTarget.elements.namedItem(key)
+          if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) continue
+          // Keep joiners in real names and emoji intact when building the draft.
+          const visible = /[^\s\p{Default_Ignorable_Code_Point}]/u.test(input.value)
+          input.setCustomValidity(input.value && !visible ? t("blank") : "")
+        }
+        // Refresh both custom errors before the browser checks all fields in order.
+        if (!event.currentTarget.reportValidity()) return
         const data = new FormData(event.currentTarget)
         const subject = `Portfolio enquiry from ${data.get("name")}`
         const body = `Name: ${data.get("name")}\nReply to: ${data.get("email")}\n\n${data.get("message")}`
