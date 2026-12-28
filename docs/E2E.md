@@ -22,6 +22,7 @@ Run `npm ci`, `npx playwright install chromium`, then `npm run build` and `npm r
 | offline chat | Blank input disabled and contact answer available | No remote provider |
 | search | Empty result recovery, focus transfer to matching project, and Ctrl+K staying out of open project details (tests/search-modal.e2e.ts) | Actual local data |
 | visual control matrix | Chat remains reachable at 1440 and 375 in light/dark with overflow checks | External game iframe uses synthetic HTML; visual screenshots captured separately |
+| puzzle clue | Changing or repeating a sample prompt keeps the original multiline clue and any edited instruction. | Local editor only, without asking the agent or loading the game |
 | content routes and game | Dedicated pages render, external iframe URL configured, unknown route404 | External game gameplay/network not tested |
 
 The keyboard check in `tests/scroll-top.e2e.ts` starts at the contact section. It verifies that Scroll to top returns focus to the home link and the next Tab stays in the navigation bar in Chromium. A second check opens a direct Education link and returns to the top before switching to Hindi. The query stays intact, the old section fragment clears, and returning to the top adds no history entry.
