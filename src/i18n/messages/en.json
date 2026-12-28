@@ -1,4 +1,10 @@
 {
+  "clipboard": {
+    "copy": "Copy",
+    "copyText": "Copy text",
+    "copied": "Copied",
+    "manual": "Select the text and copy it manually."
+  },
   "search": {
     "label": "Search the portfolio",
     "close": "Close search",

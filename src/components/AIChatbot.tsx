@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSy
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Bot,
-  Copy,
   Mic,
   MicOff,
   MessageSquare,
@@ -14,6 +13,7 @@ import {
   User,
   X,
 } from "lucide-react"
+import { CopyTextButton } from "@/components/CopyTextButton"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import {
@@ -195,7 +195,6 @@ export function AIChatbot() {
   const requestRef = useRef<AbortController | null>(null)
   useEffect(() => () => requestRef.current?.abort(), [])
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null)
-  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null)
 
   const activeAgent = assistantAgentMap[selectedAgent]
   const hasOnlyWelcomeMessage =
@@ -304,7 +303,6 @@ export function AIChatbot() {
   const resetConversation = useCallback((agent: AssistantAgentId) => {
     requestRef.current?.abort()
     requestRef.current = null
-    setCopiedMessageId(null)
     setMessages([createAssistantMessage(agent)])
     setInput("")
     setIsTyping(false)
@@ -468,12 +466,6 @@ export function AIChatbot() {
       if (e.repeat) return
       void handleSend()
     }
-  }
-
-  const copyMessage = async (message: Message) => {
-    await navigator.clipboard.writeText(message.content)
-    setCopiedMessageId(message.id)
-    window.setTimeout(() => setCopiedMessageId(null), 1500)
   }
 
   const toggleDictation = () => {
@@ -646,14 +638,7 @@ export function AIChatbot() {
                           })}
                         </p>
                         {message.role === "assistant" && (
-                          <button
-                            type="button"
-                            onClick={() => void copyMessage(message)}
-                            className="mt-2 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-primary"
-                          >
-                            <Copy className="h-3 w-3" />
-                            {copiedMessageId === message.id ? "Copied" : "Copy"}
-                          </button>
+                          <CopyTextButton text={message.content} compact />
                         )}
                       </div>
 

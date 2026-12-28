@@ -19,6 +19,7 @@ Run `npm ci`, `npx playwright install chromium`, then `npm run build` and `npm r
 | mobile menu | Marathi switch and mobile theme work, no horizontal overflow at 375px | Chromium viewport, not hardware |
 | contact validation and draft | The first field containing only spaces or invisible marks receives focus. Correcting the fields enables a reviewable email draft. | No delivery service exists; user sends draft in mail app |
 | real keyless chat | Skills answer from local in-browser guide; clear and close work | OpenRouter generation requires credentials and is excluded |
+| puzzle and chat copying | A denied copy preserves the clue for editing and retry. Chat offers manual copying if clipboard access is unavailable. | Simulated clipboard writes and local chat replies only |
 | offline chat | Blank input disabled and contact answer available | No remote provider |
 | search | Empty result recovery, focus transfer to matching project, and Ctrl+K staying out of open project details (tests/search-modal.e2e.ts) | Actual local data |
 | visual control matrix | Chat remains reachable at 1440 and 375 in light/dark with overflow checks | External game iframe uses synthetic HTML; visual screenshots captured separately |
