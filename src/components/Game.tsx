@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { choosePuzzlePrompt, editPuzzleClue } from "@/lib/puzzle-draft"
 import { motion } from "framer-motion"
 import { AlertCircle, Bot, ExternalLink, Puzzle, RotateCcw } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -27,27 +28,19 @@ export function Game() {
   const loadButton = useRef<HTMLButtonElement>(null)
   const [iframeKey, setIframeKey] = useState(0)
   const [gameState, setGameState] = useState<"idle" | "loading" | "ready" | "slow">("idle")
-  const [puzzleDraft, setPuzzleDraft] = useState("")
-
-  const [insertedPrefix, setInsertedPrefix] = useState("")
+  const [{ text: puzzleDraft }, setDraft] = useState({ text: "", prefix: "" })
 
   // A visitor can enter a clue in the static page before React starts.
   const captureInitialDraft = useCallback((field: HTMLTextAreaElement | null) => {
-    if (field?.value) setPuzzleDraft(field.value)
+    if (field?.value) setDraft({ text: field.value, prefix: "" })
   }, [])
 
   function choosePrompt(prompt: string) {
-    const prefix = prompt + "\n"
-    // Only replace the instruction this control inserted, never a typed first line.
-    setPuzzleDraft(current => prefix + (
-      current.startsWith(insertedPrefix) ? current.slice(insertedPrefix.length) : current
-    ))
-    setInsertedPrefix(prefix)
+    setDraft(current => choosePuzzlePrompt(current, prompt))
   }
 
   function editPuzzleDraft(value: string) {
-    if (!value.startsWith(insertedPrefix)) setInsertedPrefix("")
-    setPuzzleDraft(value)
+    setDraft(current => editPuzzleClue(current, value))
   }
 
   const samplePrompts = [
