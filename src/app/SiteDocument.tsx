@@ -110,15 +110,17 @@ export const metadata: Metadata = {
   category: "portfolio",
 };
 
-export default function RootLayout({
+export default function SiteDocument({
+  locale,
   children,
 }: Readonly<{
+  locale: string;
   children: React.ReactNode;
 }>) {
   const enableVercelTelemetry = Boolean(process.env.VERCEL);
 
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className="scroll-smooth scroll-pt-24">
+    <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth" className="scroll-smooth scroll-pt-24">
       <head>
         {/* Preconnect for performance */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

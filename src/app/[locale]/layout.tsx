@@ -7,6 +7,8 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { isLocale, locales } from "@/i18n/config";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { Metadata } from "next";
+import SiteDocument, { metadata as baseMetadata } from "../SiteDocument";
+export { viewport } from "../SiteDocument";
 import { SITE_URL } from "@/lib/site";
 
 const socialImageUrl = `${SITE_URL}/home%20picture.jpeg`;
@@ -33,6 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     "Professional portfolio of Vidya Raut - Energy Technology Analyst specializing in market research, data analysis, and energy storage systems.";
 
   return {
+    ...baseMetadata,
     title,
     description,
     alternates: {
@@ -97,13 +100,7 @@ const LocaleLayoutError = ({ error, resetError }: { error?: Error; resetError: (
   </div>
 )
 
-export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-
-  if (!isLocale(locale)) {
-    notFound();
-  }
-
+async function LocaleContent({ children, locale }: { children: ReactNode; locale: (typeof locales)[number] }) {
   setRequestLocale(locale);
 
   // Load messages for the locale
@@ -143,5 +140,16 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         {children}
       </div>
     </AppProviders>
+  );
+}
+
+export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+
+  return (
+    <SiteDocument locale={locale}>
+      <LocaleContent locale={locale}>{children}</LocaleContent>
+    </SiteDocument>
   );
 }
