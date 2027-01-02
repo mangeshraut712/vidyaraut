@@ -1,5 +1,6 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Github, Linkedin, Mail } from "lucide-react"
@@ -7,7 +8,10 @@ import { Button } from "@/components/ui/button"
 import { withBasePath } from "@/lib/site"
 import { useLocale, useTranslations } from "next-intl"
 
-const CURRENT_YEAR = new Date().getFullYear()
+// Static exports may be hydrated in a later year.
+const subscribe = () => () => undefined
+const currentYear = () => String(new Date().getFullYear())
+const serverYear = () => ""
 
 const socialLinks = [
   {
@@ -43,6 +47,7 @@ const quickLinks = [
 export function Footer() {
   const t = useTranslations("footer")
   const locale = useLocale()
+  const year = useSyncExternalStore(subscribe, currentYear, serverYear)
 
   return (
     <footer className="relative border-t border-border/40 bg-background pt-8 pb-6">
@@ -137,7 +142,7 @@ export function Footer() {
 
       <div className="container relative mx-auto mt-10 max-w-6xl px-6 md:px-8">
         <div className="flex flex-col gap-4 border-t border-border/50 py-6 text-sm text-muted-foreground font-medium md:flex-row md:items-center md:justify-between">
-          <p>{t("rights", { year: CURRENT_YEAR })}</p>
+          <p>{t("rights", { year })}</p>
           <p className="flex items-center gap-1.5 opacity-80">
             {t("builtWith")}
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" />

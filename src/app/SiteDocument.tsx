@@ -28,10 +28,12 @@ export const viewport: Viewport = {
 };
 
 // Comprehensive SEO metadata
+export const titleTemplate = "%s | Vidya Raut Portfolio";
+
 export const metadata: Metadata = {
   title: {
     default: "Vidya Raut | Energy Technology & Market Analyst",
-    template: "%s | Vidya Raut Portfolio",
+    template: titleTemplate,
   },
   description:
     "Professional portfolio of Vidya Raut - Energy Technology Analyst specializing in market research, data analysis, and energy storage systems. 4+ years of experience driving insights in the energy sector.",
@@ -110,15 +112,17 @@ export const metadata: Metadata = {
   category: "portfolio",
 };
 
-export default function RootLayout({
+export default function SiteDocument({
+  locale,
   children,
 }: Readonly<{
+  locale: string;
   children: React.ReactNode;
 }>) {
   const enableVercelTelemetry = Boolean(process.env.VERCEL);
 
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className="scroll-smooth scroll-pt-24">
+    <html lang={locale} suppressHydrationWarning data-scroll-behavior="smooth" className="scroll-smooth scroll-pt-24">
       <head>
         {/* Preconnect for performance */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

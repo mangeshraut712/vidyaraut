@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { AppProviders } from "@/app/providers";
 import { GlobalLayout } from "@/components/GlobalLayout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { isLocale, locales } from "@/i18n/config";
+import { defaultLocale, isLocale, locales } from "@/i18n/config";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { Metadata } from "next";
+import SiteDocument, { metadata as baseMetadata, titleTemplate } from "../SiteDocument";
+export { viewport } from "../SiteDocument";
 import { SITE_URL } from "@/lib/site";
 
 const socialImageUrl = `${SITE_URL}/home%20picture.jpeg`;
+
+export const dynamicParams = false;
 
 // Generate static params for all supported locales
 export function generateStaticParams() {
@@ -33,7 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     "Professional portfolio of Vidya Raut - Energy Technology Analyst specializing in market research, data analysis, and energy storage systems.";
 
   return {
-    title,
+    ...baseMetadata,
+    title: { default: titleTemplate.replace("%s", title), template: titleTemplate },
     description,
     alternates: {
       canonical: `/${locale}`,
@@ -97,13 +101,7 @@ const LocaleLayoutError = ({ error, resetError }: { error?: Error; resetError: (
   </div>
 )
 
-export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-
-  if (!isLocale(locale)) {
-    notFound();
-  }
-
+async function LocaleContent({ children, locale }: { children: ReactNode; locale: (typeof locales)[number] }) {
   setRequestLocale(locale);
 
   // Load messages for the locale
@@ -143,5 +141,16 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         {children}
       </div>
     </AppProviders>
+  );
+}
+
+export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale: requested } = await params;
+  const locale = isLocale(requested) ? requested : defaultLocale;
+
+  return (
+    <SiteDocument locale={locale}>
+      <LocaleContent locale={locale}>{children}</LocaleContent>
+    </SiteDocument>
   );
 }
